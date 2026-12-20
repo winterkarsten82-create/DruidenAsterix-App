@@ -288,9 +288,216 @@
             color: #8B4513;
         }
 
+        .skat-table {
+            position: relative;
+            width: 100%;
+            max-width: 760px;
+            min-height: 480px;
+            margin: 18px auto;
+            overflow: hidden;
+            border: 12px solid #70421f;
+            border-radius: 48%;
+            background: radial-gradient(ellipse at center, #26804b 0%, #126238 72%, #0c4e2c 100%);
+            box-shadow: inset 0 0 0 4px #d4af37, inset 0 0 28px rgba(0, 0, 0, 0.35), 0 8px 18px rgba(0, 0, 0, 0.3);
+            color: white;
+        }
+
+        .skat-seat {
+            position: absolute;
+            z-index: 1;
+            display: flex;
+            width: 34%;
+            min-height: 116px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.28);
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.22);
+            text-align: center;
+        }
+
+        .skat-seat.is-active {
+            border-color: #ffe66d;
+            background: rgba(0, 0, 0, 0.42);
+            box-shadow: 0 0 12px rgba(255, 230, 109, 0.72);
+        }
+
+        .skat-seat-bottom {
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .skat-seat-top-left {
+            top: 12px;
+            left: 7%;
+        }
+
+        .skat-seat-top-right {
+            top: 12px;
+            right: 7%;
+        }
+
+        .skat-seat-name {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            font-weight: bold;
+        }
+
+        .skat-seat-details {
+            font-size: 13px;
+        }
+
+        .skat-deck {
+            display: flex;
+            height: 36px;
+            justify-content: center;
+            align-items: center;
+            padding-left: 12px;
+        }
+
+        .skat-card-back {
+            flex: 0 0 24px;
+            width: 24px;
+            height: 34px;
+            margin-left: -13px;
+            border: 2px solid #fff;
+            border-radius: 4px;
+            background: repeating-linear-gradient(45deg, #1d4e89 0 3px, #e6d9aa 3px 5px);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+        }
+
+        .skat-card-back:first-child {
+            margin-left: 0;
+        }
+
+        .skat-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 54%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .skat-trick-title {
+            margin-bottom: 8px;
+            font-weight: bold;
+            text-shadow: 0 1px 3px #06351d;
+        }
+
+        .skat-trick-cards {
+            display: flex;
+            min-height: 106px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skat-play-card,
+        .skat-hand-card {
+            position: relative;
+            display: flex;
+            width: 68px;
+            height: 96px;
+            flex: 0 0 auto;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            border: 2px solid #f5e6bf;
+            border-radius: 8px;
+            background: #fffdf5;
+            color: #202020;
+            box-shadow: 0 3px 7px rgba(0, 0, 0, 0.45);
+        }
+
+        .skat-play-card.is-red,
+        .skat-hand-card.is-red {
+            color: #bd2026;
+        }
+
+        .skat-play-card-rank {
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .skat-play-card-suit {
+            font-size: 29px;
+            line-height: 1;
+        }
+
+        .skat-play-card-player {
+            position: absolute;
+            right: 2px;
+            bottom: 2px;
+            left: 2px;
+            overflow: hidden;
+            color: #333;
+            font-size: 10px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .skat-table-skat {
+            margin-top: 6px;
+            font-size: 12px;
+            text-shadow: 0 1px 3px #06351d;
+        }
+
+        .skat-hand-card {
+            width: 62px;
+            height: 86px;
+            cursor: pointer;
+        }
+
+        .skat-hand-card:disabled {
+            cursor: not-allowed;
+            filter: grayscale(1);
+            opacity: 0.48;
+        }
+
+        .skat-hand-card .skat-play-card-rank {
+            font-size: 17px;
+        }
+
+        .skat-hand-card .skat-play-card-suit {
+            font-size: 25px;
+        }
+
         @media (max-width: 420px) {
             .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .tabs .tab { font-size: 14px; }
+            .skat-table {
+                min-height: 430px;
+                border-width: 8px;
+            }
+            .skat-seat {
+                width: 43%;
+                min-height: 108px;
+                padding: 6px 3px;
+            }
+            .skat-seat-top-left { left: 2%; }
+            .skat-seat-top-right { right: 2%; }
+            .skat-center { width: 92%; }
+            .skat-trick-cards { gap: 5px; }
+            .skat-play-card {
+                width: 58px;
+                height: 82px;
+            }
+            .skat-play-card-rank { font-size: 16px; }
+            .skat-play-card-suit { font-size: 24px; }
+            .skat-play-card-player { font-size: 9px; }
+            .skat-card-back {
+                flex-basis: 21px;
+                width: 21px;
+                height: 30px;
+                margin-left: -12px;
+            }
         }
     </style>
 </head>
@@ -472,8 +679,14 @@
                 <div id="skatGameView" class="hidden">
                     <h3 id="skatGameTitle" style="color: #8B4513; text-align: center;"></h3>
                     <p id="skatGameStatus" role="status" style="text-align: center; color: #8B4513; margin: 12px 0;"></p>
-                    <div id="skatScoreboard" style="margin-bottom: 12px;"></div>
-                    <div id="skatTrickArea" class="musik-item"></div>
+                    <div id="skatTable" class="skat-table" role="region" aria-label="Skat-Spieltisch">
+                        <div id="skatSeats"></div>
+                        <div class="skat-center">
+                            <div id="skatTrickTitle" class="skat-trick-title">Gespielte Karten</div>
+                            <div id="skatTrickArea" class="skat-trick-cards" aria-live="polite"></div>
+                            <div id="skatTableSkat" class="skat-table-skat"></div>
+                        </div>
+                    </div>
                     <div id="skatLastTrick" style="text-align: center; color: #666; margin: 8px 0;"></div>
                     <div id="skatHand" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0;"></div>
                     <button id="skatStartOnlineButton" class="btn btn-green hidden" onclick="startOnlineSkatGame()">▶️ Spiel starten</button>
@@ -1122,7 +1335,11 @@
                 const winner = winningSkatPlay(game.trick, game.trump);
                 game.tricksWon[winner.seat]++;
                 game.trickNumber++;
-                game.lastTrick = { winner: winner.player, cards: game.trick.map(play => play.card.name) };
+                game.lastTrick = {
+                    winner: winner.player,
+                    cards: game.trick.map(play => play.card.name),
+                    plays: game.trick.map(play => ({ ...play }))
+                };
                 game.trick = [];
                 game.turn = winner.seat;
                 if (game.trickNumber === 10) game.status = 'finished';
@@ -1166,26 +1383,73 @@
             if (!game) return;
             const title = document.getElementById('skatGameTitle');
             const status = document.getElementById('skatGameStatus');
-            const scoreboard = document.getElementById('skatScoreboard');
+            const seatsArea = document.getElementById('skatSeats');
             const trickArea = document.getElementById('skatTrickArea');
+            const trickTitle = document.getElementById('skatTrickTitle');
+            const skatPile = document.getElementById('skatTableSkat');
             const handArea = document.getElementById('skatHand');
             const startButton = document.getElementById('skatStartOnlineButton');
 
             title.textContent = game.mode === 'computer' ? '🤖 Partie gegen Computer' : '🌐 Online-Skat';
             startButton.classList.toggle('hidden', !(game.mode === 'online' && game.status === 'waiting' &&
                 game.players.includes(currentUser?.username) && game.players.length === 3));
-            scoreboard.innerHTML = '';
-            game.players.forEach((player, seat) => {
-                const row = document.createElement('p');
-                const tricks = game.tricksWon?.[seat] || 0;
-                row.textContent = (seat === game.turn && game.status === 'playing' ? '▶ ' : '') +
-                    player + ' — ' + tricks + ' Stiche';
-                scoreboard.appendChild(row);
-            });
+            const mySeat = game.mode === 'computer' ? 0 : game.players.indexOf(currentUser?.username);
+            seatsArea.innerHTML = '';
+            for (let seatIndex = 0; seatIndex < 3; seatIndex++) {
+                const player = game.players[seatIndex];
+                const relativeSeat = (seatIndex - Math.max(mySeat, 0) + 3) % 3;
+                const position = relativeSeat === 0 ? 'bottom' : relativeSeat === 1 ? 'top-left' : 'top-right';
+                const seat = document.createElement('div');
+                seat.className = 'skat-seat skat-seat-' + position;
+                const isTurn = player && seatIndex === game.turn && game.status === 'playing';
+                if (isTurn) seat.classList.add('is-active');
+
+                const name = document.createElement('span');
+                name.className = 'skat-seat-name';
+                name.textContent = player || 'Freier Platz';
+                seat.appendChild(name);
+
+                const details = document.createElement('span');
+                details.className = 'skat-seat-details';
+                details.textContent = player
+                    ? (seatIndex === mySeat ? 'Du' : (isTurn ? 'Am Zug' : '')) +
+                        ((game.tricksWon?.[seatIndex] || 0) ? ' · ' + game.tricksWon[seatIndex] + ' Stiche' : '')
+                    : 'Wartet auf Spieler';
+                seat.appendChild(details);
+
+                if (player && Array.isArray(game.hands?.[seatIndex])) {
+                    const count = game.hands[seatIndex].length;
+                    const deck = document.createElement('span');
+                    deck.className = 'skat-deck';
+                    deck.setAttribute('role', 'img');
+                    deck.setAttribute('aria-label', count + (count === 1 ? ' Karte' : ' Karten') + ' auf der Hand');
+                    for (let cardIndex = 0; cardIndex < count; cardIndex++) {
+                        const cardBack = document.createElement('span');
+                        cardBack.className = 'skat-card-back';
+                        cardBack.setAttribute('aria-hidden', 'true');
+                        deck.appendChild(cardBack);
+                    }
+                    seat.appendChild(deck);
+
+                    const cardCount = document.createElement('span');
+                    cardCount.className = 'skat-seat-details skat-seat-count';
+                    cardCount.textContent = count + (count === 1 ? ' Karte' : ' Karten');
+                    seat.appendChild(cardCount);
+                } else if (player) {
+                    const waiting = document.createElement('span');
+                    waiting.className = 'skat-seat-details';
+                    waiting.textContent = 'Noch nicht ausgeteilt';
+                    seat.appendChild(waiting);
+                }
+
+                seatsArea.appendChild(seat);
+            }
 
             if (game.status === 'waiting') {
                 status.textContent = 'Warte auf Spieler (' + game.players.length + '/3). Sobald der Tisch voll ist, kann ein Spieler starten.';
-                trickArea.textContent = 'Trumpf: ' + skatSuitName(game.trump);
+                trickTitle.textContent = 'Trumpf: ' + skatSuitName(game.trump);
+                trickArea.textContent = 'Sobald die Partie startet, erscheinen hier die ausgespielten Karten.';
+                skatPile.textContent = '';
                 document.getElementById('skatLastTrick').textContent = '';
                 handArea.innerHTML = '';
                 return;
@@ -1203,29 +1467,38 @@
             }
 
             trickArea.innerHTML = '';
-            const heading = document.createElement('strong');
-            heading.textContent = 'Aktueller Stich';
-            trickArea.appendChild(heading);
-            const trickCards = document.createElement('div');
-            trickCards.style.cssText = 'display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px;';
-            game.trick.forEach(play => {
-                const card = document.createElement('span');
-                card.textContent = play.player + ': ' + play.card.name;
-                card.style.cssText = 'padding: 8px 12px; background: #FFF8DC; border: 1px solid #D4AF37; border-radius: 8px;';
-                trickCards.appendChild(card);
+            const tablePlays = game.trick.length ? game.trick : (game.lastTrick?.plays || []);
+            trickTitle.textContent = game.trick.length ? 'Aktueller Stich' :
+                (game.lastTrick ? 'Letzter Stich' : 'Gespielte Karten');
+            tablePlays.forEach(play => {
+                const card = document.createElement('div');
+                card.className = 'skat-play-card' +
+                    (play.card.farbe === '♥' || play.card.farbe === '♦' ? ' is-red' : '');
+                card.setAttribute('role', 'img');
+                card.setAttribute('aria-label', play.player + ' spielt ' + play.card.name);
+
+                const rank = document.createElement('span');
+                rank.className = 'skat-play-card-rank';
+                rank.textContent = play.card.name.slice(1);
+                const suit = document.createElement('span');
+                suit.className = 'skat-play-card-suit';
+                suit.textContent = play.card.farbe;
+                const playerName = document.createElement('span');
+                playerName.className = 'skat-play-card-player';
+                playerName.textContent = play.player;
+
+                card.append(rank, suit, playerName);
+                trickArea.appendChild(card);
             });
-            if (game.trick.length === 0 && game.status === 'playing') {
-                const leadHint = document.createElement('span');
-                leadHint.textContent = 'Noch keine Karte gelegt.';
-                trickCards.appendChild(leadHint);
+            if (tablePlays.length === 0) {
+                trickArea.textContent = 'Noch keine Karte gelegt.';
             }
-            trickArea.appendChild(trickCards);
+            skatPile.textContent = (game.skat?.length || 0) + ' verdeckte Karten im Skat';
             document.getElementById('skatLastTrick').textContent = game.lastTrick
                 ? 'Letzter Stich: ' + game.lastTrick.cards.join(' · ') + ' — gewonnen von ' + game.lastTrick.winner
                 : '';
 
             handArea.innerHTML = '';
-            const mySeat = game.mode === 'computer' ? 0 : game.players.indexOf(currentUser?.username);
             const isMyTurn = game.status === 'playing' && mySeat === game.turn;
             if (mySeat < 0) {
                 handArea.textContent = 'Du bist nicht mehr an diesem Tisch.';
@@ -1236,10 +1509,17 @@
                 game.hands[mySeat].forEach((card, index) => {
                     const button = document.createElement('button');
                     button.type = 'button';
-                    button.className = 'freizeit-choice';
-                    button.textContent = card.name;
+                    button.className = 'skat-hand-card' +
+                        (card.farbe === '♥' || card.farbe === '♦' ? ' is-red' : '');
                     button.disabled = !legal.has(index);
                     button.setAttribute('aria-label', 'Karte ' + card.name + (button.disabled ? ', nicht bedienbar' : ', ausspielen'));
+                    const rank = document.createElement('span');
+                    rank.className = 'skat-play-card-rank';
+                    rank.textContent = card.name.slice(1);
+                    const suit = document.createElement('span');
+                    suit.className = 'skat-play-card-suit';
+                    suit.textContent = card.farbe;
+                    button.append(rank, suit);
                     button.addEventListener('click', () => playSkatCard(index));
                     handArea.appendChild(button);
                 });
