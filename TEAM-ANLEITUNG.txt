@@ -80,10 +80,12 @@ SCHRITT 4: RADIO HÖREN
 🎲 FREIZEIT:
 ------------
 1. Öffne den Tab "🎲 Freizeit".
-2. Wähle dort "🎮 Blocks" oder "🂡 Vereinfachtes Skat".
-3. Skat kannst du gegen zwei Computer spielen oder einen Online-Tisch erstellen.
-4. Am Online-Tisch können drei Spieler teilnehmen. Wählt beim Erstellen die Trumpffarbe; sobald alle Plätze besetzt sind, kann ein Spieler starten.
-5. Es gibt keine Reizung. Bedienpflicht gilt, wenn du die ausgespielte Farbe oder Trumpf bedienen kannst.
+2. Wähle dort "🎮 Blocks" oder "🂡 Skat mit Reizen".
+3. Skat kannst du gegen zwei Computer spielen oder einen Online-Tisch mit drei Spielern erstellen.
+4. Nach dem Geben wird gereizt. Biete den nächsten Reizwert, halte das Gebot mit "Ja" oder passe.
+5. Der Höchstbietende ist Alleinspieler, nimmt den Skat auf und drückt zwei Karten.
+6. Danach sagt der Alleinspieler Farbe, Grand oder Null an. Beim Farb- und Grandspiel müssen Trumpf bzw. Farbe bedient werden, wenn möglich.
+7. Der Alleinspieler spielt gegen die beiden anderen Spieler. Nach zehn Stichen wird das Ergebnis angezeigt.
 
 ========================================
 FERTIG! 🎉

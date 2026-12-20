@@ -461,6 +461,12 @@
             opacity: 0.48;
         }
 
+        .skat-hand-card.is-selected {
+            transform: translateY(-10px);
+            border-color: #d4af37;
+            box-shadow: 0 7px 12px rgba(0, 0, 0, 0.55);
+        }
+
         .skat-hand-card .skat-play-card-rank {
             font-size: 17px;
         }
@@ -623,7 +629,7 @@
                 <p style="text-align: center; color: #8B4513; margin-bottom: 12px;">Wähle ein Spiel aus:</p>
                 <div class="freizeit-menu">
                     <button id="freizeitBlocksButton" class="freizeit-choice active" onclick="showFreizeitGame('spiel')">🎮 Blocks</button>
-                    <button id="freizeitKartenButton" class="freizeit-choice" onclick="showFreizeitGame('karten')">🂡 Vereinfachtes Skat</button>
+                    <button id="freizeitKartenButton" class="freizeit-choice" onclick="showFreizeitGame('karten')">🂡 Skat mit Reizen</button>
                 </div>
             </div>
 
@@ -663,19 +669,12 @@
             </div>
         </div>
 
-        <!-- Vereinfachtes Skat -->
+        <!-- Skat -->
         <div id="kartenTab" class="freizeit-panel">
             <div class="container">
-                <h2>🂡 Vereinfachtes Skat</h2>
-                <p style="text-align: center; color: #8B4513; margin-bottom: 15px;">Drei Spieler, Trumpf wählen und zehn Stiche spielen. Kein Reizen.</p>
+                <h2>🂡 Skat mit Reizen</h2>
+                <p style="text-align: center; color: #8B4513; margin-bottom: 15px;">Reizwerte ab 18, Alleinspieler nimmt den Skat auf und wählt danach sein Spiel.</p>
                 <div id="skatLobby">
-                    <label for="skatTrumpf" style="display: block; color: #8B4513; font-weight: bold;">Trumpffarbe</label>
-                    <select id="skatTrumpf" style="width: 100%; padding: 12px; margin-bottom: 12px; border: 2px solid #8B4513; border-radius: 8px; font-size: 16px;">
-                        <option value="♥">♥ Herz</option>
-                        <option value="♦">♦ Karo</option>
-                        <option value="♠">♠ Pik</option>
-                        <option value="♣">♣ Kreuz</option>
-                    </select>
                     <button class="btn btn-green" onclick="startComputerSkat()">🤖 Gegen zwei Computer spielen</button>
                     <button class="btn" onclick="createOnlineSkatGame()">🌐 Online-Tisch erstellen</button>
                     <p id="skatLobbyMessage" role="status" style="text-align: center; color: #8B4513;"></p>
@@ -685,6 +684,7 @@
                 <div id="skatGameView" class="hidden">
                     <h3 id="skatGameTitle" style="color: #8B4513; text-align: center;"></h3>
                     <p id="skatGameStatus" role="status" style="text-align: center; color: #8B4513; margin: 12px 0;"></p>
+                    <div id="skatActions" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0;"></div>
                     <div id="skatTable" class="skat-table" role="region" aria-label="Skat-Spieltisch">
                         <div id="skatSeats"></div>
                         <div class="skat-center">
@@ -783,6 +783,7 @@
         let activeSkatGame = null;
         let activeSkatGameId = null;
         let skatBotTimer = null;
+        let skatSelectedDiscards = [];
         if (!teamMembers.includes('Winnie')) teamMembers.push('Winnie');
         if (!teamEditors.includes('Winnie')) teamEditors.push('Winnie');
         let currentAudio = null;
@@ -821,6 +822,13 @@
             {farbe: '♦', wert: 9, name: '♦9', unicode: '🃉'}, {farbe: '♦', wert: 10, name: '♦10', unicode: '🃊'},
             {farbe: '♦', wert: 11, name: '♦B', unicode: '🃋'}, {farbe: '♦', wert: 12, name: '♦D', unicode: '🃍'},
             {farbe: '♦', wert: 13, name: '♦K', unicode: '🃎'}, {farbe: '♦', wert: 14, name: '♦A', unicode: '🃁'}
+        ];
+        const SKAT_REIZWERTE = [
+            18, 20, 22, 23, 24, 27, 30, 33, 35, 36, 40, 44, 45, 46, 48, 50, 54, 55,
+            59, 60, 63, 66, 70, 72, 77, 80, 81, 84, 88, 90, 96, 99, 100, 108, 110,
+            117, 120, 121, 126, 130, 132, 135, 138, 140, 143, 144, 150, 153, 154,
+            156, 160, 162, 165, 168, 170, 171, 180, 189, 192, 198, 200, 216, 240,
+            264, 288, 300, 360
         ];
         
         function mischeKarten() {
@@ -1156,8 +1164,8 @@
                 const row = document.createElement('div');
                 row.className = 'team-event';
                 const description = document.createElement('p');
-                description.textContent = 'Tisch von ' + game.owner + ' · Trumpf: ' +
-                    skatSuitName(game.trump) + ' · Spieler: ' + game.players.length + '/3';
+                description.textContent = 'Tisch von ' + game.owner + ' · Reizen nach Besetzung · Spieler: ' +
+                    game.players.length + '/3';
                 const joinButton = document.createElement('button');
                 joinButton.type = 'button';
                 joinButton.className = 'btn btn-green';
@@ -1180,22 +1188,27 @@
             return { '♣': 'Kreuz', '♠': 'Pik', '♥': 'Herz', '♦': 'Karo' }[suit] || suit;
         }
 
-        function createSkatGame(mode, players, trump) {
+        function createSkatGame(mode, players) {
             return {
                 id: mode === 'computer' ? 'local-' + Date.now() : String(Date.now()) + '-' + Math.random().toString(36).slice(2, 7),
                 mode,
                 owner: currentUser.username,
                 players,
                 computerSeats: mode === 'computer' ? [false, true, true] : [false, false, false],
-                trump,
-                status: 'playing',
+                gameType: null,
+                trump: null,
+                declarer: null,
+                bidValue: null,
+                status: 'waiting',
                 hands: [],
                 skat: [],
                 trick: [],
                 tricksWon: [0, 0, 0],
+                capturedPoints: [0, 0, 0],
                 trickNumber: 0,
                 turn: 0,
-                lastTrick: null
+                lastTrick: null,
+                auction: null
             };
         }
 
@@ -1205,10 +1218,26 @@
             game.skat = deck.slice(30);
             game.trick = [];
             game.tricksWon = [0, 0, 0];
+            game.capturedPoints = [0, 0, 0];
             game.trickNumber = 0;
             game.turn = 0;
             game.lastTrick = null;
-            game.status = 'playing';
+            game.gameType = null;
+            game.trump = null;
+            game.declarer = null;
+            game.bidValue = null;
+            game.result = null;
+            game.auction = {
+                stage: 0,
+                caller: 0,
+                opponent: 1,
+                highestBid: null,
+                highestBidder: null,
+                acceptedBy: null,
+                bidIndex: -1
+            };
+            skatSelectedDiscards = [];
+            game.status = 'bidding';
             return game;
         }
 
@@ -1218,8 +1247,9 @@
             activeSkatGameId = null;
             activeSkatGame = dealSkatGame(createSkatGame('computer', [
                 currentUser.username, 'Computer 1', 'Computer 2'
-            ], document.getElementById('skatTrumpf').value));
+            ]));
             renderSkat();
+            scheduleComputerSkatTurn();
         }
 
         async function createOnlineSkatGame() {
@@ -1228,8 +1258,7 @@
                 alert('Online-Skat ist gerade nicht verfügbar. Bitte Internetverbindung prüfen.');
                 return;
             }
-            const game = createSkatGame('online', [currentUser.username], document.getElementById('skatTrumpf').value);
-            game.status = 'waiting';
+            const game = createSkatGame('online', [currentUser.username]);
             try {
                 await window.syncManager.createSkatGame(game);
                 activeSkatGameId = game.id;
@@ -1282,16 +1311,23 @@
 
         function returnToSkatLobby() {
             clearTimeout(skatBotTimer);
+            skatSelectedDiscards = [];
             activeSkatGame = null;
             activeSkatGameId = null;
             renderSkat();
         }
 
-        function skatCardCategory(card, trump) {
-            return card.wert === 11 || card.farbe === trump ? 'trump' : card.farbe;
+        function skatCardCategory(card, game) {
+            if (game.gameType === 'null') return card.farbe;
+            return card.wert === 11 || (game.gameType === 'suit' && card.farbe === game.trump)
+                ? 'trump'
+                : card.farbe;
         }
 
-        function skatCardStrength(card) {
+        function skatCardStrength(card, game) {
+            if (game.gameType === 'null') {
+                return ({ 7: 1, 8: 2, 9: 3, 10: 4, 11: 5, 12: 6, 13: 7, 14: 8 }[card.wert] || 0);
+            }
             if (card.wert === 11) {
                 return 100 + ({ '♦': 1, '♥': 2, '♠': 3, '♣': 4 }[card.farbe] || 0);
             }
@@ -1301,26 +1337,267 @@
         function legalSkatCardIndexes(game, seat) {
             const hand = game.hands[seat] || [];
             if (game.trick.length === 0) return hand.map((_, index) => index);
-            const leadCategory = skatCardCategory(game.trick[0].card, game.trump);
+            const leadCategory = skatCardCategory(game.trick[0].card, game);
             const matching = hand.map((card, index) => ({ card, index }))
-                .filter(item => skatCardCategory(item.card, game.trump) === leadCategory)
+                .filter(item => skatCardCategory(item.card, game) === leadCategory)
                 .map(item => item.index);
             return matching.length ? matching : hand.map((_, index) => index);
         }
 
-        function winningSkatPlay(trick, trump) {
-            const leadCategory = skatCardCategory(trick[0].card, trump);
+        function winningSkatPlay(trick, game) {
+            const leadCategory = skatCardCategory(trick[0].card, game);
             let winner = trick[0];
             trick.slice(1).forEach(play => {
-                const category = skatCardCategory(play.card, trump);
-                const winnerCategory = skatCardCategory(winner.card, trump);
+                const category = skatCardCategory(play.card, game);
+                const winnerCategory = skatCardCategory(winner.card, game);
                 if ((category === 'trump' && winnerCategory !== 'trump') ||
                     (category === winnerCategory && (category === 'trump' || category === leadCategory) &&
-                    skatCardStrength(play.card) > skatCardStrength(winner.card))) {
+                    skatCardStrength(play.card, game) > skatCardStrength(winner.card, game))) {
                     winner = play;
                 }
             });
             return winner;
+        }
+
+        function skatCardPoints(card) {
+            return ({ 11: 2, 12: 3, 13: 4, 10: 10, 14: 11 }[card.wert] || 0);
+        }
+
+        function skatBaseValue(game) {
+            if (game.gameType === 'grand') return 24;
+            if (game.gameType === 'null') return 23;
+            return ({ '♦': 9, '♥': 10, '♠': 11, '♣': 12 }[game.trump] || 0);
+        }
+
+        function skatMatadors(game) {
+            const jacks = ['♣', '♠', '♥', '♦'].map(farbe => KARTEN_DECK.find(card => card.farbe === farbe && card.wert === 11));
+            const trumps = game.gameType === 'grand'
+                ? jacks
+                : jacks.concat([14, 10, 13, 12, 9, 8, 7].map(wert =>
+                    KARTEN_DECK.find(card => card.farbe === game.trump && card.wert === wert)));
+            const owned = (game.hands[game.declarer] || []).concat(game.skat || []);
+            const ownsTop = owned.some(card => card.farbe === trumps[0].farbe && card.wert === trumps[0].wert);
+            let count = 0;
+            for (const trump of trumps) {
+                const held = owned.some(card => card.farbe === trump.farbe && card.wert === trump.wert);
+                if (held !== ownsTop) break;
+                count++;
+            }
+            return { count, with: ownsTop };
+        }
+
+        function finishSkatGame(game) {
+            const declarer = game.declarer;
+            const declarerPoints = (game.capturedPoints[declarer] || 0) +
+                (game.skat || []).reduce((total, card) => total + skatCardPoints(card), 0);
+            const defenderPoints = game.capturedPoints.reduce((total, points, seat) =>
+                total + (seat === declarer ? 0 : points), 0);
+            const declarerTricks = game.tricksWon[declarer] || 0;
+            const defenderTricks = 10 - declarerTricks;
+            const wonOnCards = declarerPoints >= 61;
+            const wonOnNull = declarerTricks === 0;
+            const wonBase = game.gameType === 'null' ? wonOnNull : wonOnCards;
+            const defeatedPoints = wonBase ? defenderPoints : declarerPoints;
+            const defeatedTricks = wonBase ? defenderTricks : declarerTricks;
+            const schneider = game.gameType !== 'null' && defeatedPoints <= 30;
+            const schwarz = game.gameType !== 'null' && defeatedTricks === 0;
+            const matadors = game.gameType === 'null'
+                ? { count: 0, with: true }
+                : (game.matadors || skatMatadors(game));
+            const multiplier = matadors.count + 1 + (schneider ? 1 : 0) + (schwarz ? 1 : 0);
+            const gameValue = game.gameType === 'null' ? 23 : skatBaseValue(game) * multiplier;
+            const won = wonBase && game.bidValue <= gameValue;
+            const gameName = game.gameType === 'null' ? 'Null' :
+                game.gameType === 'grand' ? 'Grand' : skatSuitName(game.trump);
+            let message;
+            if (game.bidValue > gameValue) {
+                message = game.players[declarer] + ' ist überreizt: Reizwert ' + game.bidValue +
+                    ', Spielwert ' + gameValue + '.';
+            } else if (game.gameType === 'null') {
+                message = game.players[declarer] + (won ? ' gewinnt Null.' : ' verliert Null.') +
+                    ' Reizwert ' + game.bidValue + '.';
+            } else {
+                message = game.players[declarer] + (won ? ' gewinnt ' : ' verliert ') + gameName +
+                    ' mit ' + declarerPoints + ' Augen gegen ' + defenderPoints +
+                    '. Reizwert ' + game.bidValue + ', Spielwert ' + gameValue + '.';
+            }
+            game.result = {
+                won,
+                declarerPoints,
+                defenderPoints,
+                gameValue,
+                bidValue: game.bidValue,
+                matadors,
+                message
+            };
+            game.status = 'finished';
+        }
+
+        async function saveSkatGame(game, errorMessage) {
+            activeSkatGame = game;
+            renderSkat();
+            if (game.mode === 'online') {
+                try {
+                    await window.syncManager.updateSkatGame(game);
+                } catch (error) {
+                    alert(errorMessage);
+                    console.error('Skat-Spiel konnte nicht synchronisiert werden:', error);
+                    return;
+                }
+            }
+            scheduleComputerSkatTurn();
+        }
+
+        function beginSkatPickup(game, declarer) {
+            game.declarer = declarer;
+            game.bidValue = game.auction.highestBid || SKAT_REIZWERTE[0];
+            game.hands[declarer].push(...game.skat);
+            game.skat = [];
+            game.status = 'pickup';
+            game.turn = declarer;
+            skatSelectedDiscards = [];
+        }
+
+        function finishSkatDuel(game, winner) {
+            const auction = game.auction;
+            if (auction.stage === 0) {
+                const remainingSeat = [0, 1, 2].find(seat =>
+                    seat !== auction.caller && seat !== auction.opponent);
+                auction.stage = 1;
+                auction.caller = winner === null ? auction.opponent : winner;
+                auction.opponent = remainingSeat;
+                auction.acceptedBy = null;
+                game.turn = auction.highestBidder === null ? auction.caller : auction.opponent;
+                return;
+            }
+            if (winner === null) {
+                auction.stage = 'lastChance';
+                auction.lastChanceSeat = auction.opponent;
+                game.turn = auction.opponent;
+                return;
+            }
+            auction.highestBidder = winner;
+            beginSkatPickup(game, winner);
+        }
+
+        async function submitSkatBid(action, fromComputer = false) {
+            const original = activeSkatGame;
+            if (!original || original.status !== 'bidding') return;
+            const seat = original.turn;
+            const isComputerSeat = original.mode === 'computer' && original.computerSeats[seat];
+            if (fromComputer ? !isComputerSeat : original.players[seat] !== currentUser?.username) return;
+
+            const game = original.mode === 'online' ? JSON.parse(JSON.stringify(original)) : original;
+            const auction = game.auction;
+            if (auction.stage === 'lastChance') {
+                if (action === 'pass') {
+                    game.status = 'passed';
+                } else {
+                    auction.highestBid = SKAT_REIZWERTE[0];
+                    auction.bidIndex = 0;
+                    auction.highestBidder = seat;
+                    beginSkatPickup(game, seat);
+                }
+            } else if (seat === auction.caller && action === 'bid') {
+                const nextBidIndex = auction.bidIndex + 1;
+                if (nextBidIndex >= SKAT_REIZWERTE.length) return;
+                auction.bidIndex = nextBidIndex;
+                auction.highestBid = SKAT_REIZWERTE[nextBidIndex];
+                auction.highestBidder = seat;
+                auction.acceptedBy = null;
+                game.turn = auction.opponent;
+            } else if (seat === auction.caller && action === 'pass') {
+                if (auction.acceptedBy !== null) {
+                    finishSkatDuel(game, auction.acceptedBy);
+                } else if (auction.highestBidder === null) {
+                    finishSkatDuel(game, null);
+                } else {
+                    finishSkatDuel(game, auction.opponent);
+                }
+            } else if (seat === auction.opponent && action === 'accept' && auction.highestBid !== null) {
+                auction.acceptedBy = seat;
+                game.turn = auction.caller;
+            } else if (seat === auction.opponent && action === 'pass') {
+                finishSkatDuel(game, auction.highestBidder);
+            } else {
+                return;
+            }
+            await saveSkatGame(game, 'Dein Reizgebot konnte nicht synchronisiert werden.');
+        }
+
+        function toggleSkatDiscard(index) {
+            if (!activeSkatGame || activeSkatGame.status !== 'pickup' ||
+                activeSkatGame.declarer !== activeSkatGame.players.indexOf(currentUser?.username)) return;
+            skatSelectedDiscards = skatSelectedDiscards.includes(index)
+                ? skatSelectedDiscards.filter(selected => selected !== index)
+                : skatSelectedDiscards.length < 2 ? skatSelectedDiscards.concat(index) : skatSelectedDiscards;
+            renderSkatGame();
+        }
+
+        async function confirmSkatDiscards(fromComputer = false, computerIndexes = []) {
+            const original = activeSkatGame;
+            if (!original || original.status !== 'pickup') return;
+            const declarerSeat = original.declarer;
+            const isComputerSeat = original.mode === 'computer' && original.computerSeats[declarerSeat];
+            if (fromComputer ? !isComputerSeat : original.players[declarerSeat] !== currentUser?.username) return;
+            const selected = fromComputer ? computerIndexes : skatSelectedDiscards;
+            if (selected.length !== 2 || new Set(selected).size !== 2) return;
+
+            const game = original.mode === 'online' ? JSON.parse(JSON.stringify(original)) : original;
+            game.skat = selected.slice().sort((a, b) => b - a)
+                .map(index => game.hands[declarerSeat].splice(index, 1)[0]).reverse();
+            game.status = 'contract';
+            game.turn = declarerSeat;
+            skatSelectedDiscards = [];
+            await saveSkatGame(game, 'Die gedrückten Karten konnten nicht synchronisiert werden.');
+        }
+
+        async function chooseSkatContract(gameType, trump = null, fromComputer = false) {
+            const original = activeSkatGame;
+            if (!original || original.status !== 'contract') return;
+            const declarerSeat = original.declarer;
+            const isComputerSeat = original.mode === 'computer' && original.computerSeats[declarerSeat];
+            if (fromComputer ? !isComputerSeat : original.players[declarerSeat] !== currentUser?.username) return;
+            if (!['suit', 'grand', 'null'].includes(gameType) ||
+                (gameType === 'suit' && !['♣', '♠', '♥', '♦'].includes(trump))) return;
+            const game = original.mode === 'online' ? JSON.parse(JSON.stringify(original)) : original;
+            game.gameType = gameType;
+            game.trump = gameType === 'suit' ? trump : null;
+            game.matadors = gameType === 'null' ? null : skatMatadors(game);
+            game.status = 'playing';
+            game.turn = 0;
+            game.trick = [];
+            game.tricksWon = [0, 0, 0];
+            game.capturedPoints = [0, 0, 0];
+            game.trickNumber = 0;
+            game.lastTrick = null;
+            await saveSkatGame(game, 'Die Spielansage konnte nicht synchronisiert werden.');
+        }
+
+        function skatBidPotential(hand) {
+            const jacks = hand.filter(card => card.wert === 11).length;
+            const aces = hand.filter(card => card.wert === 14).length;
+            const tens = hand.filter(card => card.wert === 10).length;
+            const longestSuit = Math.max(...['♣', '♠', '♥', '♦'].map(suit =>
+                hand.filter(card => card.farbe === suit && card.wert !== 11).length));
+            const strength = jacks * 4 + aces * 2 + tens + longestSuit;
+            if (strength >= 12) return 30;
+            if (strength >= 10) return 24;
+            if (strength >= 8) return 22;
+            if (strength >= 6) return 20;
+            if (strength >= 4) return 18;
+            return 0;
+        }
+
+        function skatComputerContract(game) {
+            const hand = game.hands[game.declarer];
+            const jacks = hand.filter(card => card.wert === 11).length;
+            const suits = ['♣', '♠', '♥', '♦'].map(suit => ({
+                suit,
+                strength: hand.filter(card => card.farbe === suit && card.wert !== 11).length
+            })).sort((a, b) => b.strength - a.strength);
+            if (jacks >= 3) return { gameType: 'grand', trump: null };
+            return { gameType: 'suit', trump: suits[0].suit };
         }
 
         async function playSkatCard(cardIndex, fromComputer = false) {
@@ -1330,7 +1607,7 @@
             const isComputerSeat = original.mode === 'computer' && original.computerSeats[seat];
             if (fromComputer ? !isComputerSeat : original.players[seat] !== currentUser?.username) return;
             if (!legalSkatCardIndexes(original, seat).includes(cardIndex)) {
-                if (!fromComputer) alert('Du musst die ausgespielte Farbe bedienen, wenn du kannst.');
+                if (!fromComputer) alert('Du musst die ausgespielte Farbe oder Trumpf bedienen, wenn du kannst.');
                 return;
             }
 
@@ -1339,8 +1616,10 @@
             game.trick.push({ seat, player: game.players[seat], card });
 
             if (game.trick.length === 3) {
-                const winner = winningSkatPlay(game.trick, game.trump);
+                const winner = winningSkatPlay(game.trick, game);
                 game.tricksWon[winner.seat]++;
+                game.capturedPoints[winner.seat] += game.trick.reduce((points, play) =>
+                    points + skatCardPoints(play.card), 0);
                 game.trickNumber++;
                 game.lastTrick = {
                     winner: winner.player,
@@ -1349,40 +1628,126 @@
                 };
                 game.trick = [];
                 game.turn = winner.seat;
-                if (game.trickNumber === 10) game.status = 'finished';
+                if (game.trickNumber === 10) finishSkatGame(game);
             } else {
                 game.turn = (seat + 1) % 3;
             }
 
-            activeSkatGame = game;
-            renderSkat();
-            if (game.mode === 'online') {
-                try {
-                    await window.syncManager.updateSkatGame(game);
-                } catch (error) {
-                    alert('Dein Spielzug konnte nicht synchronisiert werden.');
-                    console.error('Skat-Spielzug konnte nicht synchronisiert werden:', error);
-                }
-            } else {
-                scheduleComputerSkatTurn();
-            }
+            await saveSkatGame(game, 'Dein Spielzug konnte nicht synchronisiert werden.');
         }
 
         function scheduleComputerSkatTurn() {
             clearTimeout(skatBotTimer);
             const game = activeSkatGame;
-            if (!game || game.mode !== 'computer' || game.status !== 'playing' ||
-                !game.computerSeats[game.turn]) return;
+            if (!game || game.mode !== 'computer' || !game.computerSeats[game.turn]) return;
+            if (!['bidding', 'pickup', 'contract', 'playing'].includes(game.status)) return;
             const gameId = game.id;
-            skatBotTimer = setTimeout(() => {
-                if (!activeSkatGame || activeSkatGame.id !== gameId || activeSkatGame.status !== 'playing') return;
-                const seat = activeSkatGame.turn;
-                const legal = legalSkatCardIndexes(activeSkatGame, seat);
-                const cardIndex = legal.reduce((best, index) =>
-                    skatCardStrength(activeSkatGame.hands[seat][index]) <
-                    skatCardStrength(activeSkatGame.hands[seat][best]) ? index : best, legal[0]);
-                playSkatCard(cardIndex, true);
+            skatBotTimer = setTimeout(async () => {
+                if (!activeSkatGame || activeSkatGame.id !== gameId ||
+                    !activeSkatGame.computerSeats[activeSkatGame.turn]) return;
+                const current = activeSkatGame;
+                const seat = current.turn;
+                if (current.status === 'bidding') {
+                    const auction = current.auction;
+                    const maximumBid = skatBidPotential(current.hands[seat]);
+                    let action = 'pass';
+                    if (auction.stage === 'lastChance') {
+                        if (maximumBid >= SKAT_REIZWERTE[0]) action = 'bid';
+                    } else if (seat === auction.caller) {
+                        if (auction.highestBid === null) {
+                            if (maximumBid >= SKAT_REIZWERTE[0]) action = 'bid';
+                        } else if (SKAT_REIZWERTE[auction.bidIndex + 1] <= maximumBid) {
+                            action = 'bid';
+                        }
+                    } else if (auction.highestBid !== null && auction.highestBid <= maximumBid) {
+                        action = 'accept';
+                    }
+                    await submitSkatBid(action, true);
+                } else if (current.status === 'pickup') {
+                    const hand = current.hands[seat];
+                    const discardIndexes = hand.map((card, index) => ({ card, index }))
+                        .sort((a, b) => {
+                            const score = card => skatCardPoints(card) * 100 +
+                                (card.wert === 11 ? 90 : card.wert === 14 ? 50 : card.wert === 10 ? 40 : card.wert);
+                            return score(a.card) - score(b.card);
+                        }).slice(0, 2).map(item => item.index);
+                    await confirmSkatDiscards(true, discardIndexes);
+                } else if (current.status === 'contract') {
+                    const contract = skatComputerContract(current);
+                    await chooseSkatContract(contract.gameType, contract.trump, true);
+                } else if (current.status === 'playing') {
+                    const legal = legalSkatCardIndexes(current, seat);
+                    const cardIndex = legal.reduce((best, index) =>
+                        skatCardStrength(current.hands[seat][index], current) <
+                        skatCardStrength(current.hands[seat][best], current) ? index : best, legal[0]);
+                    await playSkatCard(cardIndex, true);
+                }
             }, 700);
+        }
+
+        function skatGameTypeName(game) {
+            if (game.gameType === 'grand') return 'Grand';
+            if (game.gameType === 'null') return 'Null';
+            return game.gameType === 'suit' ? skatSuitName(game.trump) : 'Spiel';
+        }
+
+        function addSkatActionButton(container, label, action, className = 'btn') {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = className;
+            button.textContent = label;
+            button.style.cssText = 'width: auto; max-width: 230px; flex: 1 1 140px; margin: 0;';
+            button.addEventListener('click', action);
+            container.appendChild(button);
+            return button;
+        }
+
+        function renderSkatActions(game, mySeat) {
+            const actions = document.getElementById('skatActions');
+            actions.innerHTML = '';
+            if (game.status === 'waiting') return;
+            if (game.status === 'passed') {
+                actions.textContent = 'Alle haben gepasst. Die Runde ist eingepasst.';
+                return;
+            }
+            if (game.status === 'finished') return;
+
+            const isMyTurn = mySeat === game.turn;
+            const isComputerTurn = game.mode === 'computer' && game.computerSeats[game.turn];
+            if (isComputerTurn) {
+                actions.textContent = 'Computer überlegt …';
+                return;
+            }
+            if (!isMyTurn) return;
+
+            if (game.status === 'bidding') {
+                const auction = game.auction;
+                if (auction.stage === 'lastChance') {
+                    addSkatActionButton(actions, '18 reizen', () => submitSkatBid('bid'), 'btn btn-green');
+                    addSkatActionButton(actions, 'Passen', () => submitSkatBid('pass'));
+                } else if (game.turn === auction.caller) {
+                    const nextBid = SKAT_REIZWERTE[auction.bidIndex + 1];
+                    if (nextBid) {
+                        addSkatActionButton(actions, 'Reizen: ' + nextBid, () => submitSkatBid('bid'), 'btn btn-green');
+                    }
+                    addSkatActionButton(actions, 'Passen', () => submitSkatBid('pass'));
+                } else if (auction.highestBid !== null) {
+                    addSkatActionButton(actions, 'Ja, ' + auction.highestBid + ' halten', () => submitSkatBid('accept'), 'btn btn-green');
+                    addSkatActionButton(actions, 'Passen', () => submitSkatBid('pass'));
+                }
+            } else if (game.status === 'pickup' && mySeat === game.declarer) {
+                const count = skatSelectedDiscards.length;
+                const button = addSkatActionButton(actions,
+                    count === 2 ? 'Zwei Karten drücken' : 'Zwei Karten auswählen (' + count + '/2)',
+                    () => confirmSkatDiscards(), 'btn btn-green');
+                button.disabled = count !== 2;
+            } else if (game.status === 'contract' && mySeat === game.declarer) {
+                ['♦', '♥', '♠', '♣'].forEach(suit => {
+                    addSkatActionButton(actions, skatSuitName(suit), () => chooseSkatContract('suit', suit), 'btn btn-green');
+                });
+                addSkatActionButton(actions, 'Grand', () => chooseSkatContract('grand'), 'btn');
+                addSkatActionButton(actions, 'Null', () => chooseSkatContract('null'), 'btn');
+            }
         }
 
         function renderSkatGame() {
@@ -1409,7 +1774,8 @@
                 const position = relativeSeat === 0 ? 'bottom' : relativeSeat === 1 ? 'top-left' : 'top-right';
                 const seat = document.createElement('div');
                 seat.className = 'skat-seat skat-seat-' + position;
-                const isTurn = player && seatIndex === game.turn && game.status === 'playing';
+                const isTurn = player && seatIndex === game.turn &&
+                    ['bidding', 'pickup', 'contract', 'playing'].includes(game.status);
                 if (isTurn) seat.classList.add('is-active');
 
                 const name = document.createElement('span');
@@ -1419,10 +1785,14 @@
 
                 const details = document.createElement('span');
                 details.className = 'skat-seat-details';
-                details.textContent = player
-                    ? (seatIndex === mySeat ? 'Du' : (isTurn ? 'Am Zug' : '')) +
-                        ((game.tricksWon?.[seatIndex] || 0) ? ' · ' + game.tricksWon[seatIndex] + ' Stiche' : '')
-                    : 'Wartet auf Spieler';
+                const seatDetails = [];
+                if (seatIndex === mySeat) seatDetails.push('Du');
+                if (game.declarer === seatIndex) seatDetails.push('Alleinspieler');
+                else if (game.declarer !== null && game.declarer !== undefined) seatDetails.push('Gegenspieler');
+                if (isTurn) seatDetails.push('Am Zug');
+                if (game.tricksWon?.[seatIndex]) seatDetails.push(game.tricksWon[seatIndex] + ' Stiche');
+                if (game.capturedPoints?.[seatIndex]) seatDetails.push(game.capturedPoints[seatIndex] + ' Augen');
+                details.textContent = player ? seatDetails.join(' · ') : 'Wartet auf Spieler';
                 seat.appendChild(details);
 
                 if (player && Array.isArray(game.hands?.[seatIndex])) {
@@ -1455,30 +1825,45 @@
 
             if (game.status === 'waiting') {
                 status.textContent = 'Warte auf Spieler (' + game.players.length + '/3). Sobald der Tisch voll ist, kann ein Spieler starten.';
-                trickTitle.textContent = 'Trumpf: ' + skatSuitName(game.trump);
-                trickArea.textContent = 'Sobald die Partie startet, erscheinen hier die ausgespielten Karten.';
+                trickTitle.textContent = 'Skat-Tisch';
+                trickArea.textContent = 'Nach dem Reizen wählt der Alleinspieler die Spielart.';
                 skatPile.textContent = '';
                 document.getElementById('skatLastTrick').textContent = '';
                 handTitle.textContent = 'Deine Karten erscheinen beim Start der Partie.';
                 handArea.innerHTML = '';
+                renderSkatActions(game, mySeat);
                 return;
             }
 
-            if (game.status === 'finished') {
-                const highScore = Math.max(...game.tricksWon);
-                const winners = game.players.filter((_, seat) => game.tricksWon[seat] === highScore);
-                status.textContent = 'Partie beendet. ' + (winners.length === 1 ? winners[0] + ' gewinnt!' : 'Unentschieden!') +
-                    ' (' + highScore + ' Stiche).';
+            if (game.status === 'bidding') {
+                const auction = game.auction;
+                const currentPlayer = game.players[game.turn];
+                status.textContent = auction.stage === 'lastChance'
+                    ? 'Bisher wurde gepasst. ' + currentPlayer + ' kann noch 18 reizen oder ebenfalls passen.'
+                    : (auction.highestBid === null ? 'Reizen ab 18.' : 'Höchstes Gebot: ' + auction.highestBid + '.') +
+                        ' ' + currentPlayer + ' ist am Zug.';
+            } else if (game.status === 'pickup') {
+                status.textContent = game.players[game.declarer] + ' ist Alleinspieler und nimmt den Skat auf (' + game.bidValue + ').';
+            } else if (game.status === 'contract') {
+                status.textContent = game.players[game.declarer] + ' sagt nach dem Drücken die Spielart an.';
+            } else if (game.status === 'passed') {
+                status.textContent = 'Alle haben gepasst. Die Runde ist eingepasst.';
+            } else if (game.status === 'finished') {
+                status.textContent = game.result?.message || 'Partie beendet.';
             } else {
                 const turnPlayer = game.players[game.turn];
-                status.textContent = 'Trumpf: ' + skatSuitName(game.trump) + ' · Stich ' +
+                status.textContent = skatGameTypeName(game) + ' · Reizwert ' + game.bidValue + ' · Stich ' +
                     (game.trickNumber + 1) + '/10 · Am Zug: ' + turnPlayer;
             }
+            renderSkatActions(game, mySeat);
 
             trickArea.innerHTML = '';
-            const tablePlays = game.trick.length ? game.trick : (game.lastTrick?.plays || []);
+            const tablePlays = ['playing', 'finished'].includes(game.status)
+                ? (game.trick.length ? game.trick : (game.lastTrick?.plays || []))
+                : [];
             trickTitle.textContent = game.trick.length ? 'Aktueller Stich' :
-                (game.lastTrick ? 'Letzter Stich' : 'Gespielte Karten');
+                (game.lastTrick && ['playing', 'finished'].includes(game.status) ? 'Letzter Stich' :
+                    game.status === 'bidding' ? 'Reizen' : 'Skat aufnehmen und Spiel ansagen');
             tablePlays.forEach(play => {
                 const card = document.createElement('div');
                 card.className = 'skat-play-card' +
@@ -1500,15 +1885,20 @@
                 trickArea.appendChild(card);
             });
             if (tablePlays.length === 0) {
-                trickArea.textContent = 'Noch keine Karte gelegt.';
+                trickArea.textContent = game.status === 'bidding'
+                    ? 'Gebote werden angesagt.'
+                    : 'Noch keine Karte gelegt.';
             }
-            skatPile.textContent = (game.skat?.length || 0) + ' verdeckte Karten im Skat';
+            skatPile.textContent = game.status === 'pickup'
+                ? 'Der Alleinspieler nimmt den Skat auf'
+                : (game.skat?.length || 0) + ' verdeckte Karten im Skat';
             document.getElementById('skatLastTrick').textContent = game.lastTrick
                 ? 'Letzter Stich: ' + game.lastTrick.cards.join(' · ') + ' — gewonnen von ' + game.lastTrick.winner
                 : '';
 
             handArea.innerHTML = '';
             const isMyTurn = game.status === 'playing' && mySeat === game.turn;
+            const canDiscard = game.status === 'pickup' && mySeat === game.declarer;
             if (mySeat < 0) {
                 handTitle.textContent = 'Du bist nicht mehr an diesem Tisch.';
                 handArea.textContent = 'Du bist nicht mehr an diesem Tisch.';
@@ -1516,19 +1906,30 @@
             }
             const myHand = game.hands?.[mySeat] || [];
             const legal = new Set(isMyTurn ? legalSkatCardIndexes(game, mySeat) : []);
-            handTitle.textContent = isMyTurn
-                ? 'Deine Karten — du bist am Zug'
-                : 'Deine Karten — ' + myHand.length + ' übrig' +
-                    (game.status === 'playing' ? ' · ' + game.players[game.turn] + ' ist am Zug' : '');
+            handTitle.textContent = game.status === 'bidding'
+                ? 'Deine Hand beim Reizen — ' + myHand.length + ' Karten'
+                : game.status === 'pickup' && canDiscard
+                    ? 'Wähle genau zwei Karten zum Drücken (' + skatSelectedDiscards.length + '/2)'
+                    : game.status === 'pickup'
+                        ? 'Warte auf ' + game.players[game.declarer] + ' beim Skat aufnehmen'
+                        : game.status === 'contract' && mySeat === game.declarer
+                            ? 'Deine Karten — wähle deine Spielart'
+                            : game.status === 'contract'
+                                ? 'Warte auf die Spielansage von ' + game.players[game.declarer]
+                                : isMyTurn
+                                    ? 'Deine Karten — du bist am Zug'
+                                    : 'Deine Karten — ' + myHand.length + ' übrig' +
+                                        (game.status === 'playing' ? ' · ' + game.players[game.turn] + ' ist am Zug' : '');
             myHand.forEach((card, index) => {
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.className = 'skat-hand-card' +
-                    (card.farbe === '♥' || card.farbe === '♦' ? ' is-red' : '');
-                button.disabled = !legal.has(index);
+                    (card.farbe === '♥' || card.farbe === '♦' ? ' is-red' : '') +
+                    (canDiscard && skatSelectedDiscards.includes(index) ? ' is-selected' : '');
+                button.disabled = canDiscard ? false : !legal.has(index);
                 button.setAttribute('aria-label', 'Karte ' + card.name + (button.disabled
-                    ? (isMyTurn ? ', nicht bedienbar' : ', du bist nicht am Zug')
-                    : ', ausspielen'));
+                    ? (isMyTurn ? ', nicht bedienbar' : ', nur während deines Zuges spielbar')
+                    : canDiscard ? ', zum Drücken auswählen' : ', ausspielen'));
                 const rank = document.createElement('span');
                 rank.className = 'skat-play-card-rank';
                 rank.textContent = card.name.slice(1);
@@ -1536,10 +1937,12 @@
                 suit.className = 'skat-play-card-suit';
                 suit.textContent = card.farbe;
                 button.append(rank, suit);
-                button.addEventListener('click', () => playSkatCard(index));
+                button.addEventListener('click', () => canDiscard
+                    ? toggleSkatDiscard(index)
+                    : playSkatCard(index));
                 handArea.appendChild(button);
             });
-            if (myHand.length === 0 && game.status === 'playing') {
+            if (myHand.length === 0 && ['playing', 'finished'].includes(game.status)) {
                 handArea.textContent = 'Du hast alle Karten ausgespielt.';
             }
         }
