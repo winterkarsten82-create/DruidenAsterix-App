@@ -1363,6 +1363,40 @@
             return ({ 11: 2, 12: 3, 13: 4, 10: 10, 14: 11 }[card.wert] || 0);
         }
 
+        function skatHandSortRank(card, game) {
+            const rank = ({ 14: 0, 10: 1, 13: 2, 12: 3, 9: 4, 8: 5, 7: 6 }[card.wert] ?? 7);
+            const jackOrder = { '♣': 0, '♠': 1, '♥': 2, '♦': 3 };
+            const suitOrder = { '♣': 0, '♠': 1, '♥': 2, '♦': 3 };
+
+            if (game?.gameType === 'null') {
+                return [suitOrder[card.farbe] * 10, ({ 14: 0, 13: 1, 12: 2, 11: 3, 10: 4, 9: 5, 8: 6, 7: 7 }[card.wert] ?? 8)];
+            }
+            if (card.wert === 11) {
+                return [0, jackOrder[card.farbe]];
+            }
+            if (game?.gameType === 'suit' && card.farbe === game.trump) {
+                return [1, rank];
+            }
+            if (game?.gameType === 'grand') {
+                return [1 + suitOrder[card.farbe], rank];
+            }
+            if (game?.gameType === 'suit') {
+                return [2 + suitOrder[card.farbe], rank];
+            }
+            return [suitOrder[card.farbe], rank];
+        }
+
+        function sortedSkatHand(hand, game) {
+            return hand.map((card, index) => ({ card, index })).sort((a, b) => {
+                const rankA = skatHandSortRank(a.card, game);
+                const rankB = skatHandSortRank(b.card, game);
+                for (let position = 0; position < rankA.length; position++) {
+                    if (rankA[position] !== rankB[position]) return rankA[position] - rankB[position];
+                }
+                return a.index - b.index;
+            });
+        }
+
         function skatBaseValue(game) {
             if (game.gameType === 'grand') return 24;
             if (game.gameType === 'null') return 23;
@@ -1920,7 +1954,7 @@
                                     ? 'Deine Karten — du bist am Zug'
                                     : 'Deine Karten — ' + myHand.length + ' übrig' +
                                         (game.status === 'playing' ? ' · ' + game.players[game.turn] + ' ist am Zug' : '');
-            myHand.forEach((card, index) => {
+            sortedSkatHand(myHand, game).forEach(({ card, index }) => {
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.className = 'skat-hand-card' +
