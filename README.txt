@@ -99,6 +99,7 @@ FEATURES:
 📻 RADIO:
 - Nur Winnie kann Musik hochladen
 - Alle können Radio hören
+- 90s90s Livestream mit Lauter-/Leiser-Regler
 - 6 Songs automatisch geladen
 - Play/Pause Kontrolle
 
@@ -106,6 +107,9 @@ FEATURES:
 - Notizen für jeden Tag
 - Alle sehen alle Notizen
 - Nur Ersteller + Winnie können löschen
+
+🎲 FREIZEIT:
+- Blocks und Karten-Duell sind gemeinsam im Tab „Freizeit“ erreichbar
 
 ⚽ DRUIDEN-FUSSBALLMANNSCHAFT:
 - Winnie lädt Spieler über ihren App-Benutzernamen ein

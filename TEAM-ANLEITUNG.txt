@@ -71,6 +71,17 @@ SCHRITT 4: RADIO HÖREN
 
 4. Musik spielt! 🎵
 
+90s90s RADIO:
+------------
+1. Öffne den Tab "📻 Radio".
+2. Klicke "90s90s starten".
+3. Mit "🔉 −" und "🔊 +" oder dem Regler stellst du die Lautstärke ein.
+
+🎲 FREIZEIT:
+------------
+1. Öffne den Tab "🎲 Freizeit".
+2. Wähle dort "🎮 Blocks" oder "🃏 Karten-Duell".
+
 ========================================
 FERTIG! 🎉
 ========================================
