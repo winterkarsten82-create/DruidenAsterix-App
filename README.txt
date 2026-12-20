@@ -92,6 +92,7 @@ FEATURES:
 
 💬 CHAT:
 - Nachrichten senden & empfangen
+- Benachrichtigungston bei neuen Nachrichten anderer Mitglieder
 - Automatische Aktualisierung
 - Letzte 20 Nachrichten
 
@@ -106,6 +107,13 @@ FEATURES:
 - Alle sehen alle Notizen
 - Nur Ersteller + Winnie können löschen
 
+⚽ DRUIDEN-FUSSBALLMANNSCHAFT:
+- Winnie lädt Spieler über ihren App-Benutzernamen ein
+- Mannschaftsmitglieder sehen Trainings, Spiele und Veranstaltungen
+- Winnie kann Spielern per Klick das Eintragen von Terminen erlauben
+- Nur Winnie und freigeschaltete Spieler können Termine eintragen oder löschen
+- Erinnerungston eine Stunde vor Mannschaftsterminen
+
 ========================================
 NUR WINNIE:
 ========================================
@@ -115,13 +123,23 @@ Als Chef Winnie kannst du:
 ✅ Musik löschen
 ✅ Zusätzliche Musik hinzufügen (Upload-Funktion)
 ✅ Radio kontrollieren
+✅ Spieler einladen und Terminberechtigungen vergeben
+✅ Training, Spiele und Veranstaltungen eintragen
 
 Andere Nutzer können:
 ✅ Radio hören (Play/Pause)
 ✅ Chatten
 ✅ Kalender nutzen
+✅ Mannschaftstermine sehen, wenn sie als Spieler eingeladen wurden
 ❌ KEINE Musik hochladen
 ❌ KEINE Musik löschen
+
+WICHTIG ZUR MANNSCHAFT:
+- Winnie öffnet „⚽ Mannschaft“, trägt den gewünschten Benutzernamen ein und klickt „Spieler einladen“.
+- Der Spieler muss sich mit genau diesem Benutzernamen in der App registrieren bzw. anmelden.
+- Über „Darf Termine eintragen“ kann Winnie die Berechtigung erteilen oder entziehen.
+- Die Berechtigungen werden in der App verwaltet. Für eine sichere Zugriffskontrolle auf dem Server müssen zusätzlich passende Firebase-Authentifizierung und Datenbankregeln eingerichtet sein.
+- Chat- und Terminerinnerungen ertönen nur, wenn die App im Browser geöffnet ist.
 
 ========================================
 WICHTIG FÜR ANDERE GERÄTE:

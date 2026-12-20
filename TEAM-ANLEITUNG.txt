@@ -92,6 +92,7 @@ WEITERE FEATURES:
 2. Schreibe Nachricht
 3. Klicke: "Senden"
 4. Alle sehen deine Nachricht!
+5. Bei neuen Nachrichten anderer Mitglieder ertönt ein Benachrichtigungston.
 
 📅 KALENDER:
 ------------
@@ -100,6 +101,23 @@ WEITERE FEATURES:
 3. Schreibe Notiz
 4. Klicke: "Speichern"
 5. Alle sehen deine Notiz!
+
+⚽ DRUIDEN-FUSSBALLMANNSCHAFT:
+-----------------------------
+1. Klicke auf "⚽ Mannschaft".
+2. Als eingeladener Spieler siehst du die Mannschaftstermine.
+3. Training, Spiele und Veranstaltungen werden dort mit Datum, Uhrzeit und Ort angezeigt.
+4. Nur Winnie oder Spieler mit erteilter Terminberechtigung können Termine eintragen.
+5. Eine Stunde vor dem Termin ertönt eine Erinnerung, wenn die App im Browser geöffnet ist.
+
+WINNIE - SPIELER EINLADEN UND BERECHTIGEN:
+------------------------------------------
+1. Öffne "⚽ Mannschaft".
+2. Trage den App-Benutzernamen des Spielers ein und klicke "Spieler einladen".
+3. Der Spieler registriert sich mit genau diesem Benutzernamen oder meldet sich damit an.
+4. Aktiviere bei einem Spieler "Darf Termine eintragen", um die Berechtigung zu geben.
+5. Entferne das Häkchen, um die Berechtigung zu entziehen.
+6. Eingeladene Spieler können über das Formular Training, Spiele oder Veranstaltungen eintragen.
 
 ========================================
 WICHTIG:

@@ -104,19 +104,22 @@
         }
         
         .tabs {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+            gap: 8px;
             margin-bottom: 15px;
+            padding: 8px;
             background: linear-gradient(145deg, #F5DEB3 0%, #DEB887 50%, #D2B48C 100%);
             border-radius: 15px;
-            overflow: hidden;
             border: 4px solid #D4AF37;
         }
         
         .tab {
-            flex: 1;
-            padding: 18px;
-            background: transparent;
-            border: none;
+            min-height: 54px;
+            padding: 12px 8px;
+            background: rgba(255,255,255,0.55);
+            border: 2px solid #8B4513;
+            border-radius: 10px;
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
@@ -126,6 +129,18 @@
         
         .tab.active {
             background: linear-gradient(135deg, #D4AF37 0%, #FFD700 100%);
+        }
+
+        .tab.team-tab {
+            background: linear-gradient(145deg, #228B22 0%, #32CD32 100%);
+            color: white;
+            border-color: #006400;
+        }
+
+        .tab.team-tab.active {
+            background: linear-gradient(135deg, #D4AF37 0%, #FFD700 100%);
+            color: #8B4513;
+            border-color: #8B4513;
         }
         
         .tab-content {
@@ -237,6 +252,20 @@
             margin-bottom: 10px;
             border: 2px solid #D4AF37;
         }
+
+        .team-event {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border: 2px solid #D4AF37;
+            color: #8B4513;
+        }
+
+        @media (max-width: 420px) {
+            .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .tabs .tab { font-size: 14px; }
+        }
     </style>
 </head>
 <body>
@@ -245,7 +274,7 @@
     <div id="loginScreen">
         <div class="container">
             <h1>🍯 Die DruidenKessel Fit und Fun App 🍯</h1>
-            <h2>Chat • Radio • Spiel • Kalender</h2>
+            <h2>Chat • Kalender • ⚽ Mannschaft</h2>
             <div style="text-align: center; font-size: 11px; color: #8B4513; margin-top: 10px; opacity: 0.7;">
                 Gebaut von Winnie mit Schummeln
             </div>
@@ -266,6 +295,10 @@
 
     <!-- Main App -->
     <div id="mainApp" class="hidden">
+        <div id="teamReminderNotice" class="hidden" role="alert" aria-live="assertive" style="position: fixed; z-index: 2000; top: 12px; left: 12px; right: 12px; max-width: 700px; margin: 0 auto; padding: 14px; background: #FFD700; color: #8B4513; border: 3px solid #8B4513; border-radius: 12px; box-shadow: 0 5px 16px rgba(0,0,0,0.4);">
+            <span id="teamReminderText"></span>
+            <button type="button" class="btn" onclick="dismissTeamReminder()" style="width: auto; padding: 6px 12px; margin: 8px 0 0 10px;">Schließen</button>
+        </div>
         <div class="status-bar">
             Hallo <strong id="currentUser"></strong>! | DruidenKessel Fit und Fun
             <div id="onlineUsers" style="font-size: 14px; margin-top: 8px; color: #228B22;">🟢 Online: <span id="onlineList">Lädt...</span></div>
@@ -273,12 +306,14 @@
         </div>
 
         <!-- Tabs -->
-        <div class="tabs">
+        <p style="text-align: center; color: white; font-weight: bold; margin: 0 0 8px;">Bereich auswählen — Mannschaft & Spielplan ist grün markiert</p>
+        <div class="tabs" aria-label="App-Bereiche">
+            <button class="tab team-tab" onclick="showTab('mannschaft')">⚽ Mannschaft & Spielplan</button>
+            <button class="tab" onclick="showTab('kalender')">📅 Kalender</button>
             <button class="tab active" onclick="showTab('chat')">💬 Chat</button>
             <button class="tab" onclick="showTab('radio')">📻 Radio</button>
             <button class="tab" onclick="showTab('spiel')">🎮 Blocks</button>
             <button class="tab" onclick="showTab('karten')">🃏 Karten</button>
-            <button class="tab" onclick="showTab('kalender')">📅 Kalender</button>
         </div>
 
         <!-- Chat Tab -->
@@ -436,6 +471,37 @@
                 <div id="calendarGrid" class="calendar-grid"></div>
             </div>
         </div>
+
+        <div id="mannschaftTab" class="tab-content">
+            <div class="container">
+                <h2>⚽ Mannschaft & Spielplan</h2>
+                <p id="teamStatus" style="text-align: center; color: #8B4513; margin-bottom: 18px;"></p>
+                <p style="text-align: center; color: #666; font-size: 13px; margin: -10px 0 18px;">Der Erinnerungston kommt eine Stunde vor dem Termin, solange die App geöffnet ist.</p>
+                <div id="teamAdmin" class="hidden" style="background: #FFF8DC; border: 2px solid #D4AF37; border-radius: 12px; padding: 15px; margin-bottom: 20px;">
+                    <h3 style="color: #8B4513; margin-bottom: 10px;">👑 Mannschaft verwalten</h3>
+                    <label for="teamInviteUser" style="display: block; color: #8B4513; margin-bottom: 6px;">Spieler mit seinem App-Benutzernamen einladen</label>
+                    <input type="text" id="teamInviteUser" placeholder="Benutzername des Spielers">
+                    <button class="btn btn-green" onclick="inviteTeamPlayer()">Spieler einladen</button>
+                    <div id="teamMemberList"></div>
+                </div>
+                <div id="teamEventForm" class="hidden" style="background: #FFF8DC; border: 2px solid #D4AF37; border-radius: 12px; padding: 15px; margin-bottom: 20px;">
+                    <h3 style="color: #8B4513; margin-bottom: 10px;">📌 Mannschaftstermin eintragen</h3>
+                    <select id="teamEventType" style="width: 100%; padding: 12px; margin-bottom: 12px; border: 2px solid #8B4513; border-radius: 8px; font-size: 16px;">
+                        <option value="Training">Training</option>
+                        <option value="Spiel">Spiel</option>
+                        <option value="Veranstaltung">Veranstaltung</option>
+                    </select>
+                    <input type="text" id="teamEventTitle" placeholder="Titel / Gegner">
+                    <input type="date" id="teamEventDate" aria-label="Datum">
+                    <input type="time" id="teamEventTime" aria-label="Uhrzeit">
+                    <input type="text" id="teamEventPlace" placeholder="Treffpunkt / Ort">
+                    <textarea id="teamEventDetails" placeholder="Weitere Informationen (optional)" style="height: 100px;"></textarea>
+                    <button class="btn btn-green" onclick="saveTeamEvent()">Termin speichern</button>
+                </div>
+                <h3 style="color: #8B4513; margin-bottom: 10px;">📅 Training, Spiele & Veranstaltungen</h3>
+                <div id="teamEventList"></div>
+            </div>
+        </div>
     </div>
 
     <!-- Kalender Modal -->
@@ -457,13 +523,20 @@
         let musikLinks = JSON.parse(localStorage.getItem('druiden_links')) || [];
         let appMusik = JSON.parse(localStorage.getItem('druiden_appmusik')) || [];
         let notes = JSON.parse(localStorage.getItem('druiden_notes')) || {};
+        let teamMembers = JSON.parse(localStorage.getItem('druiden_team_members')) || ['Winnie'];
+        let teamEditors = JSON.parse(localStorage.getItem('druiden_team_editors')) || ['Winnie'];
+        let teamEvents = JSON.parse(localStorage.getItem('druiden_team_events')) || [];
+        if (!teamMembers.includes('Winnie')) teamMembers.push('Winnie');
+        if (!teamEditors.includes('Winnie')) teamEditors.push('Winnie');
         let currentAudio = null;
         let currentMusicId = null;
         let isPlaying = false;
         let currentDate = new Date();
         let selectedDate = null;
         let onlineUsers = {};
-        let lastMessageCount = 0;
+        let notificationAudioContext = null;
+        let messageSyncInitialized = false;
+        let reminderTimers = new Map();
         
         // Kartenspiel Variablen
         let kartenSpiel = null;
@@ -506,23 +579,42 @@
             return deck;
         }
         
-        // Sound für neue Nachrichten (einfacher Beep)
+        function enableNotificationSound() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            if (!notificationAudioContext) notificationAudioContext = new AudioContextClass();
+            if (notificationAudioContext.state === 'suspended') {
+                notificationAudioContext.resume().catch(error => console.warn('Benachrichtigungston nicht verfügbar:', error));
+            }
+        }
+
         function playNotificationSound() {
-            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-            const oscillator = audioContext.createOscillator();
-            const gainNode = audioContext.createGain();
+            if (!notificationAudioContext) enableNotificationSound();
+            if (!notificationAudioContext) return;
+
+            const audioContext = notificationAudioContext;
+            const playTone = () => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
             
-            oscillator.connect(gainNode);
-            gainNode.connect(audioContext.destination);
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
             
-            oscillator.frequency.value = 800;
-            oscillator.type = 'sine';
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
             
-            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
             
-            oscillator.start(audioContext.currentTime);
-            oscillator.stop(audioContext.currentTime + 0.3);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            };
+
+            if (audioContext.state === 'suspended') {
+                audioContext.resume().then(playTone).catch(error => console.warn('Benachrichtigungston nicht verfügbar:', error));
+            } else {
+                playTone();
+            }
         }
         
         // Spiel Variablen
@@ -625,6 +717,7 @@
             
             if (user) {
                 currentUser = user;
+                enableNotificationSound();
                 document.getElementById('currentUser').textContent = username;
                 document.getElementById('loginScreen').classList.add('hidden');
                 document.getElementById('mainApp').classList.remove('hidden');
@@ -632,6 +725,7 @@
                 // User als online markieren
                 setUserOnline(username);
                 
+                scheduleTeamReminders();
                 displayMessages();
             } else {
                 alert('Falscher Benutzername oder Passwort!');
@@ -657,18 +751,21 @@
             localStorage.setItem('druiden_users', JSON.stringify(users));
             
             currentUser = newUser;
+            enableNotificationSound();
             document.getElementById('currentUser').textContent = username;
             document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('mainApp').classList.remove('hidden');
             
             // User als online markieren
             setUserOnline(username);
+            scheduleTeamReminders();
             
             addMessage('System', 'Neuer Benutzer: ' + username);
             addMessage('Winnie', 'Willkommen ' + username + '! Mfg Winnie');
         }
         
         function logout() {
+            clearTeamReminderTimers();
             if (currentUser) {
                 addMessage('System', currentUser.username + ' ist offline');
                 // User als offline markieren
@@ -676,6 +773,7 @@
             }
             
             currentUser = null;
+            document.getElementById('teamReminderNotice').classList.add('hidden');
             if (currentAudio) {
                 currentAudio.pause();
                 currentAudio = null;
@@ -723,7 +821,9 @@
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
             
-            event.target.classList.add('active');
+            document.querySelectorAll('.tab').forEach(t => {
+                if (t.getAttribute('onclick') === "showTab('" + tabName + "')") t.classList.add('active');
+            });
             document.getElementById(tabName + 'Tab').classList.add('active');
             
             if (tabName === 'chat') {
@@ -752,6 +852,8 @@
                 updateSpielerListe();
             } else if (tabName === 'kalender') {
                 renderCalendar();
+            } else if (tabName === 'mannschaft') {
+                renderTeam();
             }
         }
         
@@ -797,15 +899,6 @@
                 container.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">Noch keine Nachrichten</p>';
                 return;
             }
-            
-            // Sound abspielen wenn neue Nachricht (aber nicht eigene)
-            if (recentMessages.length > lastMessageCount && lastMessageCount > 0) {
-                const lastMsg = recentMessages[recentMessages.length - 1];
-                if (currentUser && lastMsg.user !== currentUser.username) {
-                    playNotificationSound();
-                }
-            }
-            lastMessageCount = recentMessages.length;
             
             recentMessages.forEach(msg => {
                 const div = document.createElement('div');
@@ -1800,6 +1893,254 @@
             closeNoteModal();
             renderCalendar();
         }
+
+        function clearTeamReminderTimers() {
+            reminderTimers.forEach(timer => clearTimeout(timer));
+            reminderTimers.clear();
+        }
+
+        function scheduleTeamReminders() {
+            clearTeamReminderTimers();
+            if (!currentUser || !isTeamMember(currentUser.username)) return;
+
+            const username = currentUser.username;
+            const remindedStorageKey = 'druiden_team_reminders_' + username;
+            const remindedEventIds = new Set(JSON.parse(localStorage.getItem(remindedStorageKey) || '[]').map(String));
+            const reminderLeadTime = 60 * 60 * 1000;
+
+            teamEvents.forEach(teamEvent => {
+                const eventId = String(teamEvent.id);
+                const eventTime = new Date(teamEvent.date + 'T' + teamEvent.time).getTime();
+                if (remindedEventIds.has(eventId) || !Number.isFinite(eventTime) || eventTime <= Date.now()) return;
+
+                const reminderTime = eventTime - reminderLeadTime;
+                const scheduleReminder = () => {
+                    const delay = Math.max(0, reminderTime - Date.now());
+                    const timer = setTimeout(() => {
+                        if (Date.now() < reminderTime) {
+                            scheduleReminder();
+                            return;
+                        }
+                        reminderTimers.delete(eventId);
+                        if (!currentUser || currentUser.username !== username || !isTeamMember(username) ||
+                            !teamEvents.some(item => String(item.id) === eventId)) return;
+
+                        remindedEventIds.add(eventId);
+                        localStorage.setItem(remindedStorageKey, JSON.stringify([...remindedEventIds]));
+                        showTeamReminder(teamEvent);
+                        playNotificationSound();
+                    }, Math.min(delay, 2147483647));
+                    reminderTimers.set(eventId, timer);
+                };
+                scheduleReminder();
+            });
+        }
+
+        function showTeamReminder(teamEvent) {
+            document.getElementById('teamReminderText').textContent =
+                'Erinnerung: ' + teamEvent.type + ' „' + teamEvent.title + '“ beginnt in einer Stunde.';
+            document.getElementById('teamReminderNotice').classList.remove('hidden');
+        }
+
+        function dismissTeamReminder() {
+            document.getElementById('teamReminderNotice').classList.add('hidden');
+        }
+
+        function isTeamMember(username) {
+            return teamMembers.includes(username);
+        }
+
+        function canManageTeam() {
+            return currentUser && currentUser.username === 'Winnie';
+        }
+
+        function canEditTeamEvents() {
+            return currentUser && (currentUser.username === 'Winnie' || teamEditors.includes(currentUser.username));
+        }
+
+        function persistTeamMembers() {
+            localStorage.setItem('druiden_team_members', JSON.stringify(teamMembers));
+            if (window.syncManager) window.syncManager.setTeamMembers(teamMembers);
+        }
+
+        function persistTeamEditors() {
+            localStorage.setItem('druiden_team_editors', JSON.stringify(teamEditors));
+            if (window.syncManager) window.syncManager.setTeamEditors(teamEditors);
+        }
+
+        function renderTeam() {
+            const isMember = currentUser && isTeamMember(currentUser.username);
+            const isManager = canManageTeam();
+            const mayEditEvents = canEditTeamEvents() && isMember;
+            const status = document.getElementById('teamStatus');
+            const adminPanel = document.getElementById('teamAdmin');
+            const eventForm = document.getElementById('teamEventForm');
+            const eventList = document.getElementById('teamEventList');
+
+            status.textContent = isMember
+                ? (mayEditEvents ? 'Du bist Mannschaftsmitglied und darfst Termine eintragen.' : 'Du bist Mannschaftsmitglied. Hier findest du alle Mannschaftstermine.')
+                : 'Du bist noch nicht als Spieler zur Mannschaft eingeladen.';
+            adminPanel.classList.toggle('hidden', !isManager);
+            eventForm.classList.toggle('hidden', !mayEditEvents);
+
+            if (isManager) {
+                const memberList = document.getElementById('teamMemberList');
+                memberList.innerHTML = '<h4 style="color: #8B4513; margin: 15px 0 8px;">Spieler & Terminberechtigungen</h4>';
+                teamMembers.forEach(username => {
+                    const row = document.createElement('div');
+                    row.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #D4AF37; color: #8B4513;';
+                    const name = document.createElement('span');
+                    name.textContent = username;
+                    row.appendChild(name);
+
+                    if (username === 'Winnie') {
+                        const owner = document.createElement('strong');
+                        owner.textContent = 'Mannschaftsleitung';
+                        row.appendChild(owner);
+                    } else {
+                        const permissionLabel = document.createElement('label');
+                        permissionLabel.style.cssText = 'display: flex; align-items: center; gap: 6px;';
+                        const permission = document.createElement('input');
+                        permission.type = 'checkbox';
+                        permission.style.cssText = 'width: auto; padding: 0; margin: 0;';
+                        permission.checked = teamEditors.includes(username);
+                        permission.setAttribute('aria-label', username + ' darf Mannschaftstermine eintragen');
+                        permission.addEventListener('change', () => setTeamEditor(username, permission.checked));
+                        permissionLabel.append(permission, document.createTextNode('Darf Termine eintragen'));
+                        row.appendChild(permissionLabel);
+
+                        const removeButton = document.createElement('button');
+                        removeButton.type = 'button';
+                        removeButton.className = 'btn btn-red';
+                        removeButton.style.cssText = 'width: auto; padding: 7px 10px; margin: 0;';
+                        removeButton.textContent = 'Spieler entfernen';
+                        removeButton.addEventListener('click', () => removeTeamPlayer(username));
+                        row.appendChild(removeButton);
+                    }
+                    memberList.appendChild(row);
+                });
+            }
+
+            eventList.innerHTML = '';
+            if (!isMember) return;
+
+            const sortedEvents = [...teamEvents].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+            if (sortedEvents.length === 0) {
+                eventList.textContent = 'Noch keine Mannschaftstermine eingetragen.';
+                return;
+            }
+
+            sortedEvents.forEach(teamEvent => {
+                const card = document.createElement('article');
+                card.className = 'team-event';
+                const heading = document.createElement('h4');
+                heading.textContent = '⚽ ' + teamEvent.type + ': ' + teamEvent.title;
+                const details = document.createElement('p');
+                const eventDate = new Date(teamEvent.date + 'T00:00:00').toLocaleDateString('de-DE');
+                details.textContent = eventDate + ' · ' + teamEvent.time +
+                    (teamEvent.place ? ' · ' + teamEvent.place : '') +
+                    (teamEvent.details ? ' — ' + teamEvent.details : '');
+                const author = document.createElement('small');
+                author.textContent = 'Eingetragen von ' + teamEvent.createdBy;
+                card.append(heading, details, author);
+                if (mayEditEvents) {
+                    const deleteButton = document.createElement('button');
+                    deleteButton.type = 'button';
+                    deleteButton.className = 'btn btn-red';
+                    deleteButton.style.cssText = 'margin: 12px 0 0; padding: 8px;';
+                    deleteButton.textContent = 'Termin löschen';
+                    deleteButton.addEventListener('click', () => deleteTeamEvent(teamEvent.id));
+                    card.appendChild(deleteButton);
+                }
+                eventList.appendChild(card);
+            });
+        }
+
+        function inviteTeamPlayer() {
+            if (!canManageTeam()) {
+                alert('Nur Winnie kann Spieler einladen.');
+                return;
+            }
+            const inviteInput = document.getElementById('teamInviteUser');
+            const username = inviteInput.value.trim();
+            if (username.length < 3 || isTeamMember(username)) {
+                alert('Bitte einen noch nicht eingeladenen Benutzernamen mit mindestens 3 Zeichen eingeben.');
+                return;
+            }
+            teamMembers.push(username);
+            persistTeamMembers();
+            inviteInput.value = '';
+            renderTeam();
+        }
+
+        function setTeamEditor(username, allowed) {
+            if (!canManageTeam() || !isTeamMember(username) || username === 'Winnie') {
+                renderTeam();
+                return;
+            }
+            teamEditors = allowed
+                ? [...new Set([...teamEditors, username])]
+                : teamEditors.filter(editor => editor !== username);
+            persistTeamEditors();
+            renderTeam();
+        }
+
+        function removeTeamPlayer(username) {
+            if (!canManageTeam() || username === 'Winnie') return;
+            if (!confirm(username + ' wirklich aus der Mannschaft entfernen?')) return;
+            teamMembers = teamMembers.filter(member => member !== username);
+            teamEditors = teamEditors.filter(editor => editor !== username);
+            persistTeamMembers();
+            persistTeamEditors();
+            renderTeam();
+        }
+
+        function saveTeamEvent() {
+            if (!canEditTeamEvents() || !isTeamMember(currentUser.username)) {
+                alert('Du darfst keine Mannschaftstermine eintragen.');
+                return;
+            }
+            const title = document.getElementById('teamEventTitle').value.trim();
+            const date = document.getElementById('teamEventDate').value;
+            const time = document.getElementById('teamEventTime').value;
+            if (!title || !date || !time) {
+                alert('Bitte Titel, Datum und Uhrzeit eintragen.');
+                return;
+            }
+            const teamEvent = {
+                id: Date.now(),
+                type: document.getElementById('teamEventType').value,
+                title,
+                date,
+                time,
+                place: document.getElementById('teamEventPlace').value.trim(),
+                details: document.getElementById('teamEventDetails').value.trim(),
+                createdBy: currentUser.username
+            };
+            teamEvents.push(teamEvent);
+            localStorage.setItem('druiden_team_events', JSON.stringify(teamEvents));
+            if (window.syncManager) window.syncManager.addTeamEvent(teamEvent);
+            scheduleTeamReminders();
+            document.getElementById('teamEventTitle').value = '';
+            document.getElementById('teamEventDate').value = '';
+            document.getElementById('teamEventTime').value = '';
+            document.getElementById('teamEventPlace').value = '';
+            document.getElementById('teamEventDetails').value = '';
+            renderTeam();
+        }
+
+        function deleteTeamEvent(eventId) {
+            if (!canEditTeamEvents() || !isTeamMember(currentUser.username)) {
+                alert('Du darfst keine Mannschaftstermine löschen.');
+                return;
+            }
+            if (!confirm('Diesen Mannschaftstermin wirklich löschen?')) return;
+            teamEvents = teamEvents.filter(teamEvent => teamEvent.id !== eventId);
+            localStorage.setItem('druiden_team_events', JSON.stringify(teamEvents));
+            if (window.syncManager) window.syncManager.deleteTeamEvent(eventId);
+            scheduleTeamReminders();
+            renderTeam();
+        }
     </script>
 
     <!-- Firebase SDK -->
@@ -1872,11 +2213,17 @@
                     if (!messages.find(m => m.id === msg.id)) {
                         messages.push(msg);
                         localStorage.setItem('druiden_messages', JSON.stringify(messages));
+                        if (messageSyncInitialized && currentUser && msg.user !== currentUser.username && msg.user !== 'System') {
+                            playNotificationSound();
+                        }
                         if (document.getElementById('chatTab')?.classList.contains('active')) {
                             displayMessages();
                         }
                     }
                 });
+                this.db.ref('messages').once('value')
+                    .then(() => { messageSyncInitialized = true; })
+                    .catch(error => console.error('Firebase Nachrichten konnten nicht initialisiert werden:', error));
                 
                 // Nachrichten löschen synchronisieren
                 this.db.ref('messages').on('child_removed', (snapshot) => {
@@ -1924,6 +2271,28 @@
                     if (document.getElementById('kalenderTab')?.classList.contains('active')) {
                         renderCalendar();
                     }
+                });
+
+                this.db.ref('team/members').on('value', (snapshot) => {
+                    teamMembers = Object.values(snapshot.val() || {});
+                    if (!teamMembers.includes('Winnie')) teamMembers.push('Winnie');
+                    localStorage.setItem('druiden_team_members', JSON.stringify(teamMembers));
+                    scheduleTeamReminders();
+                    if (document.getElementById('mannschaftTab')?.classList.contains('active')) renderTeam();
+                });
+
+                this.db.ref('team/editors').on('value', (snapshot) => {
+                    teamEditors = Object.values(snapshot.val() || {});
+                    if (!teamEditors.includes('Winnie')) teamEditors.push('Winnie');
+                    localStorage.setItem('druiden_team_editors', JSON.stringify(teamEditors));
+                    if (document.getElementById('mannschaftTab')?.classList.contains('active')) renderTeam();
+                });
+
+                this.db.ref('team/events').on('value', (snapshot) => {
+                    teamEvents = Object.values(snapshot.val() || {});
+                    localStorage.setItem('druiden_team_events', JSON.stringify(teamEvents));
+                    scheduleTeamReminders();
+                    if (document.getElementById('mannschaftTab')?.classList.contains('active')) renderTeam();
                 });
                 
                 // Kartenspiel synchronisieren
@@ -2032,6 +2401,42 @@
                 if (!firebaseAvailable) return;
                 try {
                     await this.db.ref('notes/' + dateKey).remove();
+                } catch (error) {
+                    console.error('Firebase Fehler:', error);
+                }
+            }
+
+            async setTeamMembers(members) {
+                if (!firebaseAvailable) return;
+                try {
+                    await this.db.ref('team/members').set(members);
+                } catch (error) {
+                    console.error('Firebase Fehler:', error);
+                }
+            }
+
+            async setTeamEditors(editors) {
+                if (!firebaseAvailable) return;
+                try {
+                    await this.db.ref('team/editors').set(editors);
+                } catch (error) {
+                    console.error('Firebase Fehler:', error);
+                }
+            }
+
+            async addTeamEvent(teamEvent) {
+                if (!firebaseAvailable) return;
+                try {
+                    await this.db.ref('team/events/' + teamEvent.id).set(teamEvent);
+                } catch (error) {
+                    console.error('Firebase Fehler:', error);
+                }
+            }
+
+            async deleteTeamEvent(eventId) {
+                if (!firebaseAvailable) return;
+                try {
+                    await this.db.ref('team/events/' + eventId).remove();
                 } catch (error) {
                     console.error('Firebase Fehler:', error);
                 }
