@@ -1369,6 +1369,10 @@
             const jackOrder = { '♣': 0, '♠': 1, '♥': 2, '♦': 3 };
             const suitOrder = { '♣': 0, '♠': 1, '♥': 2, '♦': 3 };
 
+            if (!game?.gameType || ['bidding', 'pickup', 'contract'].includes(game?.status)) {
+                if (card.wert === 11) return [0, jackOrder[card.farbe]];
+                return [1 + suitOrder[card.farbe], rank];
+            }
             if (game?.gameType === 'null') {
                 return [suitOrder[card.farbe] * 10, ({ 14: 0, 13: 1, 12: 2, 11: 3, 10: 4, 9: 5, 8: 6, 7: 7 }[card.wert] ?? 8)];
             }
