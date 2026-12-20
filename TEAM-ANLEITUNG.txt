@@ -80,7 +80,10 @@ SCHRITT 4: RADIO HÖREN
 🎲 FREIZEIT:
 ------------
 1. Öffne den Tab "🎲 Freizeit".
-2. Wähle dort "🎮 Blocks" oder "🃏 Karten-Duell".
+2. Wähle dort "🎮 Blocks" oder "🂡 Vereinfachtes Skat".
+3. Skat kannst du gegen zwei Computer spielen oder einen Online-Tisch erstellen.
+4. Am Online-Tisch können drei Spieler teilnehmen. Wählt beim Erstellen die Trumpffarbe; sobald alle Plätze besetzt sind, kann ein Spieler starten.
+5. Es gibt keine Reizung. Bedienpflicht gilt, wenn du die ausgespielte Farbe oder Trumpf bedienen kannst.
 
 ========================================
 FERTIG! 🎉

@@ -109,7 +109,9 @@ FEATURES:
 - Nur Ersteller + Winnie können löschen
 
 🎲 FREIZEIT:
-- Blocks und Karten-Duell sind gemeinsam im Tab „Freizeit“ erreichbar
+- Blocks und vereinfachtes Skat sind gemeinsam im Tab „Freizeit“ erreichbar
+- Skat gegen zwei Computer oder online am Tisch mit bis zu drei Spielern
+- Feste Trumpffarbe, Bedienpflicht und zehn Stiche; keine Reizung
 
 ⚽ DRUIDEN-FUSSBALLMANNSCHAFT:
 - Winnie lädt Spieler über ihren App-Benutzernamen ein

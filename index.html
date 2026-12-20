@@ -410,7 +410,7 @@
                 <p style="text-align: center; color: #8B4513; margin-bottom: 12px;">Wähle ein Spiel aus:</p>
                 <div class="freizeit-menu">
                     <button id="freizeitBlocksButton" class="freizeit-choice active" onclick="showFreizeitGame('spiel')">🎮 Blocks</button>
-                    <button id="freizeitKartenButton" class="freizeit-choice" onclick="showFreizeitGame('karten')">🃏 Karten-Duell</button>
+                    <button id="freizeitKartenButton" class="freizeit-choice" onclick="showFreizeitGame('karten')">🂡 Vereinfachtes Skat</button>
                 </div>
             </div>
 
@@ -450,51 +450,34 @@
             </div>
         </div>
 
-        <!-- Karten-Duell -->
+        <!-- Vereinfachtes Skat -->
         <div id="kartenTab" class="freizeit-panel">
             <div class="container">
-                <h2>🃏 Karten-Duell</h2>
-                
-                <!-- Spiel-Status -->
-                <div id="kartenStatus" style="background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); border: 3px solid #8B4513; border-radius: 15px; padding: 15px; margin-bottom: 15px; text-align: center;">
-                    <div style="font-size: 18px; font-weight: bold; color: #8B4513; margin-bottom: 10px;">Wähle deinen Gegner</div>
-                    <div id="kartenInfo" style="font-size: 14px; color: #8B4513;">Warte auf andere Spieler...</div>
+                <h2>🂡 Vereinfachtes Skat</h2>
+                <p style="text-align: center; color: #8B4513; margin-bottom: 15px;">Drei Spieler, Trumpf wählen und zehn Stiche spielen. Kein Reizen.</p>
+                <div id="skatLobby">
+                    <label for="skatTrumpf" style="display: block; color: #8B4513; font-weight: bold;">Trumpffarbe</label>
+                    <select id="skatTrumpf" style="width: 100%; padding: 12px; margin-bottom: 12px; border: 2px solid #8B4513; border-radius: 8px; font-size: 16px;">
+                        <option value="♥">♥ Herz</option>
+                        <option value="♦">♦ Karo</option>
+                        <option value="♠">♠ Pik</option>
+                        <option value="♣">♣ Kreuz</option>
+                    </select>
+                    <button class="btn btn-green" onclick="startComputerSkat()">🤖 Gegen zwei Computer spielen</button>
+                    <button class="btn" onclick="createOnlineSkatGame()">🌐 Online-Tisch erstellen</button>
+                    <p id="skatLobbyMessage" role="status" style="text-align: center; color: #8B4513;"></p>
+                    <h3 style="color: #8B4513; margin: 16px 0 8px;">Offene Online-Tische</h3>
+                    <div id="skatOnlineGames"></div>
                 </div>
-                
-                <!-- Gegner wählen -->
-                <div id="gegnerWahl" style="margin-bottom: 15px;">
-                    <div style="font-weight: bold; color: #8B4513; margin-bottom: 10px;">Online Spieler:</div>
-                    <div id="spielerListe"></div>
-                </div>
-                
-                <!-- Spielfeld -->
-                <div id="kartenSpielfeld" class="hidden">
-                    <!-- Gegner Bereich -->
-                    <div style="background: linear-gradient(135deg, #DC143C 0%, #FF6347 100%); border: 3px solid #8B4513; border-radius: 15px; padding: 15px; margin-bottom: 15px; text-align: center;">
-                        <div style="color: white; font-weight: bold; margin-bottom: 10px;" id="gegnerName">Gegner</div>
-                        <div style="font-size: 14px; color: white; margin-bottom: 10px;">Karten: <span id="gegnerKarten">16</span></div>
-                        <div id="gegnerKarte" style="width: 120px; height: 160px; background: white; border: 3px solid #8B4513; border-radius: 10px; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 48px;">
-                            🂠
-                        </div>
-                    </div>
-                    
-                    <!-- Tisch (gespielte Karten) -->
-                    <div style="background: linear-gradient(135deg, #228B22 0%, #32CD32 100%); border: 3px solid #8B4513; border-radius: 15px; padding: 20px; margin-bottom: 15px; text-align: center; min-height: 100px;">
-                        <div style="color: white; font-weight: bold; margin-bottom: 10px;">Tisch</div>
-                        <div id="tischInfo" style="color: white; font-size: 14px;">Warte auf Karten...</div>
-                    </div>
-                    
-                    <!-- Eigener Bereich -->
-                    <div style="background: linear-gradient(135deg, #4169E1 0%, #6495ED 100%); border: 3px solid #8B4513; border-radius: 15px; padding: 15px; text-align: center;">
-                        <div style="color: white; font-weight: bold; margin-bottom: 10px;">Du (<span id="meinName"></span>)</div>
-                        <div style="font-size: 14px; color: white; margin-bottom: 10px;">Karten: <span id="meineKarten">16</span></div>
-                        <button id="karteLegenBtn" onclick="karteLegen()" class="btn" style="max-width: 200px; margin: 0 auto;">🃏 Karte legen</button>
-                        <div id="meineKarte" style="width: 120px; height: 160px; background: white; border: 3px solid #8B4513; border-radius: 10px; margin: 10px auto 0; display: flex; align-items: center; justify-content: center; font-size: 48px;">
-                            ?
-                        </div>
-                    </div>
-                    
-                    <button onclick="kartenSpielVerlassen()" class="btn btn-red" style="margin-top: 15px;">Spiel verlassen</button>
+                <div id="skatGameView" class="hidden">
+                    <h3 id="skatGameTitle" style="color: #8B4513; text-align: center;"></h3>
+                    <p id="skatGameStatus" role="status" style="text-align: center; color: #8B4513; margin: 12px 0;"></p>
+                    <div id="skatScoreboard" style="margin-bottom: 12px;"></div>
+                    <div id="skatTrickArea" class="musik-item"></div>
+                    <div id="skatLastTrick" style="text-align: center; color: #666; margin: 8px 0;"></div>
+                    <div id="skatHand" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0;"></div>
+                    <button id="skatStartOnlineButton" class="btn btn-green hidden" onclick="startOnlineSkatGame()">▶️ Spiel starten</button>
+                    <button class="btn" onclick="returnToSkatLobby()">Zurück zur Spielauswahl</button>
                 </div>
             </div>
         </div>
@@ -576,6 +559,10 @@
         let teamMembers = JSON.parse(localStorage.getItem('druiden_team_members')) || ['Winnie'];
         let teamEditors = JSON.parse(localStorage.getItem('druiden_team_editors')) || ['Winnie'];
         let teamEvents = JSON.parse(localStorage.getItem('druiden_team_events')) || [];
+        let skatGames = {};
+        let activeSkatGame = null;
+        let activeSkatGameId = null;
+        let skatBotTimer = null;
         if (!teamMembers.includes('Winnie')) teamMembers.push('Winnie');
         if (!teamEditors.includes('Winnie')) teamEditors.push('Winnie');
         let currentAudio = null;
@@ -589,11 +576,6 @@
         let reminderTimers = new Map();
         
         // Kartenspiel Variablen
-        let kartenSpiel = null;
-        let meineKartenHand = [];
-        let gegnerKartenAnzahl = 0;
-        let aktuellesSpiel = null;
-        let warteAufGegner = false;
         let activeFreizeitGame = 'spiel';
         
         // Skat-Karten (32 Karten, ohne Joker)
@@ -817,6 +799,7 @@
         
         function logout() {
             clearTeamReminderTimers();
+            clearTimeout(skatBotTimer);
             if (currentUser) {
                 addMessage('System', currentUser.username + ' ist offline');
                 // User als offline markieren
@@ -871,7 +854,10 @@
 
         // Tab Functions
         function showTab(tabName) {
-            if (tabName !== 'freizeit' && gameRunning) pauseGame();
+            if (tabName !== 'freizeit') {
+                if (gameRunning) pauseGame();
+                clearTimeout(skatBotTimer);
+            }
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
             
@@ -916,7 +902,350 @@
             document.getElementById(gameName + 'Tab').classList.add('active');
             document.getElementById(gameName === 'spiel' ? 'freizeitBlocksButton' : 'freizeitKartenButton').classList.add('active');
             if (gameName === 'spiel' && !gameCanvas) initGame();
-            if (gameName === 'karten') updateSpielerListe();
+            if (gameName === 'karten') {
+                renderSkat();
+                scheduleComputerSkatTurn();
+            } else {
+                clearTimeout(skatBotTimer);
+            }
+        }
+
+        function renderSkatLobby() {
+            const list = document.getElementById('skatOnlineGames');
+            const message = document.getElementById('skatLobbyMessage');
+            list.innerHTML = '';
+            if (!window.syncManager?.available) {
+                message.textContent = 'Online-Partien brauchen eine Internetverbindung. Gegen Computer kannst du auch offline spielen.';
+            } else {
+                message.textContent = '';
+            }
+
+            const waitingGames = Object.values(skatGames).filter(game =>
+                game.status === 'waiting' &&
+                (game.players.length < 3 || game.players.includes(currentUser?.username))
+            );
+            if (waitingGames.length === 0) {
+                const empty = document.createElement('p');
+                empty.textContent = 'Keine offenen Online-Tische.';
+                empty.style.color = '#666';
+                list.appendChild(empty);
+                return;
+            }
+
+            waitingGames.forEach(game => {
+                const row = document.createElement('div');
+                row.className = 'team-event';
+                const description = document.createElement('p');
+                description.textContent = 'Tisch von ' + game.owner + ' · Trumpf: ' +
+                    skatSuitName(game.trump) + ' · Spieler: ' + game.players.length + '/3';
+                const joinButton = document.createElement('button');
+                joinButton.type = 'button';
+                joinButton.className = 'btn btn-green';
+                joinButton.textContent = game.players.includes(currentUser?.username) ? 'Tisch öffnen' : 'Beitreten';
+                joinButton.addEventListener('click', () => joinOnlineSkatGame(game.id));
+                row.append(description, joinButton);
+                list.appendChild(row);
+            });
+        }
+
+        function renderSkat() {
+            const hasGame = Boolean(activeSkatGame);
+            document.getElementById('skatLobby').classList.toggle('hidden', hasGame);
+            document.getElementById('skatGameView').classList.toggle('hidden', !hasGame);
+            if (hasGame) renderSkatGame();
+            else renderSkatLobby();
+        }
+
+        function skatSuitName(suit) {
+            return { '♣': 'Kreuz', '♠': 'Pik', '♥': 'Herz', '♦': 'Karo' }[suit] || suit;
+        }
+
+        function createSkatGame(mode, players, trump) {
+            return {
+                id: mode === 'computer' ? 'local-' + Date.now() : String(Date.now()) + '-' + Math.random().toString(36).slice(2, 7),
+                mode,
+                owner: currentUser.username,
+                players,
+                computerSeats: mode === 'computer' ? [false, true, true] : [false, false, false],
+                trump,
+                status: 'playing',
+                hands: [],
+                skat: [],
+                trick: [],
+                tricksWon: [0, 0, 0],
+                trickNumber: 0,
+                turn: 0,
+                lastTrick: null
+            };
+        }
+
+        function dealSkatGame(game) {
+            const deck = mischeKarten();
+            game.hands = [deck.slice(0, 10), deck.slice(10, 20), deck.slice(20, 30)];
+            game.skat = deck.slice(30);
+            game.trick = [];
+            game.tricksWon = [0, 0, 0];
+            game.trickNumber = 0;
+            game.turn = 0;
+            game.lastTrick = null;
+            game.status = 'playing';
+            return game;
+        }
+
+        function startComputerSkat() {
+            if (!currentUser) return;
+            clearTimeout(skatBotTimer);
+            activeSkatGameId = null;
+            activeSkatGame = dealSkatGame(createSkatGame('computer', [
+                currentUser.username, 'Computer 1', 'Computer 2'
+            ], document.getElementById('skatTrumpf').value));
+            renderSkat();
+        }
+
+        async function createOnlineSkatGame() {
+            if (!currentUser) return;
+            if (!window.syncManager?.available) {
+                alert('Online-Skat ist gerade nicht verfügbar. Bitte Internetverbindung prüfen.');
+                return;
+            }
+            const game = createSkatGame('online', [currentUser.username], document.getElementById('skatTrumpf').value);
+            game.status = 'waiting';
+            try {
+                await window.syncManager.createSkatGame(game);
+                activeSkatGameId = game.id;
+                activeSkatGame = game;
+                renderSkat();
+            } catch (error) {
+                alert('Der Online-Tisch konnte nicht erstellt werden. Bitte später erneut versuchen.');
+                console.error('Skat-Tisch konnte nicht erstellt werden:', error);
+            }
+        }
+
+        async function joinOnlineSkatGame(gameId) {
+            if (!currentUser || !window.syncManager?.available) return;
+            const game = skatGames[String(gameId)];
+            if (!game) {
+                renderSkatLobby();
+                return;
+            }
+            try {
+                const joinedGame = game.players.includes(currentUser.username)
+                    ? game
+                    : await window.syncManager.joinSkatGame(gameId, currentUser.username);
+                if (!joinedGame) {
+                    alert('Dieser Tisch ist nicht mehr offen oder bereits voll.');
+                    return;
+                }
+                activeSkatGameId = String(joinedGame.id);
+                activeSkatGame = joinedGame;
+                renderSkat();
+            } catch (error) {
+                alert('Dem Online-Tisch konnte nicht beigetreten werden.');
+                console.error('Beitritt zum Skat-Tisch fehlgeschlagen:', error);
+            }
+        }
+
+        async function startOnlineSkatGame() {
+            if (!activeSkatGame || activeSkatGame.mode !== 'online' ||
+                activeSkatGame.status !== 'waiting' ||
+                !activeSkatGame.players.includes(currentUser?.username) || activeSkatGame.players.length !== 3) return;
+            const game = dealSkatGame(JSON.parse(JSON.stringify(activeSkatGame)));
+            activeSkatGame = game;
+            renderSkat();
+            try {
+                await window.syncManager.updateSkatGame(game);
+            } catch (error) {
+                alert('Das Skat-Spiel konnte nicht gestartet werden.');
+                console.error('Skat-Spiel konnte nicht gestartet werden:', error);
+            }
+        }
+
+        function returnToSkatLobby() {
+            clearTimeout(skatBotTimer);
+            activeSkatGame = null;
+            activeSkatGameId = null;
+            renderSkat();
+        }
+
+        function skatCardCategory(card, trump) {
+            return card.wert === 11 || card.farbe === trump ? 'trump' : card.farbe;
+        }
+
+        function skatCardStrength(card) {
+            if (card.wert === 11) {
+                return 100 + ({ '♦': 1, '♥': 2, '♠': 3, '♣': 4 }[card.farbe] || 0);
+            }
+            return ({ 7: 1, 8: 2, 9: 3, 12: 4, 13: 5, 10: 6, 14: 7 }[card.wert] || 0);
+        }
+
+        function legalSkatCardIndexes(game, seat) {
+            const hand = game.hands[seat] || [];
+            if (game.trick.length === 0) return hand.map((_, index) => index);
+            const leadCategory = skatCardCategory(game.trick[0].card, game.trump);
+            const matching = hand.map((card, index) => ({ card, index }))
+                .filter(item => skatCardCategory(item.card, game.trump) === leadCategory)
+                .map(item => item.index);
+            return matching.length ? matching : hand.map((_, index) => index);
+        }
+
+        function winningSkatPlay(trick, trump) {
+            const leadCategory = skatCardCategory(trick[0].card, trump);
+            let winner = trick[0];
+            trick.slice(1).forEach(play => {
+                const category = skatCardCategory(play.card, trump);
+                const winnerCategory = skatCardCategory(winner.card, trump);
+                if ((category === 'trump' && winnerCategory !== 'trump') ||
+                    (category === winnerCategory && (category === 'trump' || category === leadCategory) &&
+                    skatCardStrength(play.card) > skatCardStrength(winner.card))) {
+                    winner = play;
+                }
+            });
+            return winner;
+        }
+
+        async function playSkatCard(cardIndex, fromComputer = false) {
+            if (!activeSkatGame || activeSkatGame.status !== 'playing') return;
+            const original = activeSkatGame;
+            const seat = original.turn;
+            const isComputerSeat = original.mode === 'computer' && original.computerSeats[seat];
+            if (fromComputer ? !isComputerSeat : original.players[seat] !== currentUser?.username) return;
+            if (!legalSkatCardIndexes(original, seat).includes(cardIndex)) {
+                if (!fromComputer) alert('Du musst die ausgespielte Farbe bedienen, wenn du kannst.');
+                return;
+            }
+
+            const game = original.mode === 'online' ? JSON.parse(JSON.stringify(original)) : original;
+            const card = game.hands[seat].splice(cardIndex, 1)[0];
+            game.trick.push({ seat, player: game.players[seat], card });
+
+            if (game.trick.length === 3) {
+                const winner = winningSkatPlay(game.trick, game.trump);
+                game.tricksWon[winner.seat]++;
+                game.trickNumber++;
+                game.lastTrick = { winner: winner.player, cards: game.trick.map(play => play.card.name) };
+                game.trick = [];
+                game.turn = winner.seat;
+                if (game.trickNumber === 10) game.status = 'finished';
+            } else {
+                game.turn = (seat + 1) % 3;
+            }
+
+            activeSkatGame = game;
+            renderSkat();
+            if (game.mode === 'online') {
+                try {
+                    await window.syncManager.updateSkatGame(game);
+                } catch (error) {
+                    alert('Dein Spielzug konnte nicht synchronisiert werden.');
+                    console.error('Skat-Spielzug konnte nicht synchronisiert werden:', error);
+                }
+            } else {
+                scheduleComputerSkatTurn();
+            }
+        }
+
+        function scheduleComputerSkatTurn() {
+            clearTimeout(skatBotTimer);
+            const game = activeSkatGame;
+            if (!game || game.mode !== 'computer' || game.status !== 'playing' ||
+                !game.computerSeats[game.turn]) return;
+            const gameId = game.id;
+            skatBotTimer = setTimeout(() => {
+                if (!activeSkatGame || activeSkatGame.id !== gameId || activeSkatGame.status !== 'playing') return;
+                const seat = activeSkatGame.turn;
+                const legal = legalSkatCardIndexes(activeSkatGame, seat);
+                const cardIndex = legal.reduce((best, index) =>
+                    skatCardStrength(activeSkatGame.hands[seat][index]) <
+                    skatCardStrength(activeSkatGame.hands[seat][best]) ? index : best, legal[0]);
+                playSkatCard(cardIndex, true);
+            }, 700);
+        }
+
+        function renderSkatGame() {
+            const game = activeSkatGame;
+            if (!game) return;
+            const title = document.getElementById('skatGameTitle');
+            const status = document.getElementById('skatGameStatus');
+            const scoreboard = document.getElementById('skatScoreboard');
+            const trickArea = document.getElementById('skatTrickArea');
+            const handArea = document.getElementById('skatHand');
+            const startButton = document.getElementById('skatStartOnlineButton');
+
+            title.textContent = game.mode === 'computer' ? '🤖 Partie gegen Computer' : '🌐 Online-Skat';
+            startButton.classList.toggle('hidden', !(game.mode === 'online' && game.status === 'waiting' &&
+                game.players.includes(currentUser?.username) && game.players.length === 3));
+            scoreboard.innerHTML = '';
+            game.players.forEach((player, seat) => {
+                const row = document.createElement('p');
+                const tricks = game.tricksWon?.[seat] || 0;
+                row.textContent = (seat === game.turn && game.status === 'playing' ? '▶ ' : '') +
+                    player + ' — ' + tricks + ' Stiche';
+                scoreboard.appendChild(row);
+            });
+
+            if (game.status === 'waiting') {
+                status.textContent = 'Warte auf Spieler (' + game.players.length + '/3). Sobald der Tisch voll ist, kann ein Spieler starten.';
+                trickArea.textContent = 'Trumpf: ' + skatSuitName(game.trump);
+                document.getElementById('skatLastTrick').textContent = '';
+                handArea.innerHTML = '';
+                return;
+            }
+
+            if (game.status === 'finished') {
+                const highScore = Math.max(...game.tricksWon);
+                const winners = game.players.filter((_, seat) => game.tricksWon[seat] === highScore);
+                status.textContent = 'Partie beendet. ' + (winners.length === 1 ? winners[0] + ' gewinnt!' : 'Unentschieden!') +
+                    ' (' + highScore + ' Stiche).';
+            } else {
+                const turnPlayer = game.players[game.turn];
+                status.textContent = 'Trumpf: ' + skatSuitName(game.trump) + ' · Stich ' +
+                    (game.trickNumber + 1) + '/10 · Am Zug: ' + turnPlayer;
+            }
+
+            trickArea.innerHTML = '';
+            const heading = document.createElement('strong');
+            heading.textContent = 'Aktueller Stich';
+            trickArea.appendChild(heading);
+            const trickCards = document.createElement('div');
+            trickCards.style.cssText = 'display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px;';
+            game.trick.forEach(play => {
+                const card = document.createElement('span');
+                card.textContent = play.player + ': ' + play.card.name;
+                card.style.cssText = 'padding: 8px 12px; background: #FFF8DC; border: 1px solid #D4AF37; border-radius: 8px;';
+                trickCards.appendChild(card);
+            });
+            if (game.trick.length === 0 && game.status === 'playing') {
+                const leadHint = document.createElement('span');
+                leadHint.textContent = 'Noch keine Karte gelegt.';
+                trickCards.appendChild(leadHint);
+            }
+            trickArea.appendChild(trickCards);
+            document.getElementById('skatLastTrick').textContent = game.lastTrick
+                ? 'Letzter Stich: ' + game.lastTrick.cards.join(' · ') + ' — gewonnen von ' + game.lastTrick.winner
+                : '';
+
+            handArea.innerHTML = '';
+            const mySeat = game.mode === 'computer' ? 0 : game.players.indexOf(currentUser?.username);
+            const isMyTurn = game.status === 'playing' && mySeat === game.turn;
+            if (mySeat < 0) {
+                handArea.textContent = 'Du bist nicht mehr an diesem Tisch.';
+                return;
+            }
+            if (isMyTurn) {
+                const legal = new Set(legalSkatCardIndexes(game, mySeat));
+                game.hands[mySeat].forEach((card, index) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'freizeit-choice';
+                    button.textContent = card.name;
+                    button.disabled = !legal.has(index);
+                    button.setAttribute('aria-label', 'Karte ' + card.name + (button.disabled ? ', nicht bedienbar' : ', ausspielen'));
+                    button.addEventListener('click', () => playSkatCard(index));
+                    handArea.appendChild(button);
+                });
+            } else if (game.status === 'playing') {
+                handArea.textContent = 'Warte auf ' + game.players[game.turn] + ' …';
+            }
         }
         
         // Chat Functions
@@ -1690,182 +2019,6 @@
             alert('🎮 GAME OVER!\n\nPunkte: ' + score + '\nHighscore: ' + highscore);
         }
         
-        // Kartenspiel Functions
-        function updateSpielerListe() {
-            const liste = document.getElementById('spielerListe');
-            if (!liste) return;
-            
-            liste.innerHTML = '';
-            
-            const andereSpieler = Object.keys(onlineUsers).filter(u => onlineUsers[u] && u !== currentUser?.username);
-            
-            if (andereSpieler.length === 0) {
-                liste.innerHTML = '<div style="text-align: center; color: #666; padding: 20px;">Keine anderen Spieler online</div>';
-                return;
-            }
-            
-            andereSpieler.forEach(spieler => {
-                const btn = document.createElement('button');
-                btn.className = 'btn btn-green';
-                btn.textContent = '🃏 Gegen ' + spieler + ' spielen';
-                btn.onclick = () => spielStarten(spieler);
-                liste.appendChild(btn);
-            });
-        }
-        
-        function spielStarten(gegner) {
-            if (!currentUser) return;
-            
-            const spielId = Date.now();
-            const deck = mischeKarten();
-            
-            aktuellesSpiel = {
-                id: spielId,
-                spieler1: currentUser.username,
-                spieler2: gegner,
-                karten1: deck.slice(0, 16),
-                karten2: deck.slice(16, 32),
-                karte1: null,
-                karte2: null,
-                amZug: currentUser.username,
-                status: 'warte'
-            };
-            
-            // Spiel zu Firebase
-            if (window.syncManager && window.syncManager.kartenSpielErstellen) {
-                window.syncManager.kartenSpielErstellen(aktuellesSpiel);
-            }
-            
-            meineKartenHand = aktuellesSpiel.karten1;
-            gegnerKartenAnzahl = 16;
-            
-            document.getElementById('gegnerWahl').classList.add('hidden');
-            document.getElementById('kartenSpielfeld').classList.remove('hidden');
-            document.getElementById('gegnerName').textContent = gegner;
-            document.getElementById('meinName').textContent = currentUser.username;
-            document.getElementById('meineKarten').textContent = meineKartenHand.length;
-            document.getElementById('gegnerKarten').textContent = gegnerKartenAnzahl;
-            document.getElementById('kartenInfo').textContent = 'Warte auf ' + gegner + '...';
-        }
-        
-        function karteLegen() {
-            if (!aktuellesSpiel || !currentUser) return;
-            if (meineKartenHand.length === 0) return;
-            if (aktuellesSpiel.amZug !== currentUser.username) {
-                alert('Warte auf deinen Gegner!');
-                return;
-            }
-            
-            // Oberste Karte nehmen
-            const karte = meineKartenHand.shift();
-            
-            // Karte anzeigen
-            document.getElementById('meineKarte').innerHTML = '<div style="font-size: 64px;">' + karte.unicode + '</div><div style="font-size: 18px; font-weight: bold; color: #8B4513;">' + karte.name + '</div>';
-            document.getElementById('meineKarten').textContent = meineKartenHand.length;
-            
-            // Karte zu Firebase
-            if (aktuellesSpiel.spieler1 === currentUser.username) {
-                aktuellesSpiel.karte1 = karte;
-            } else {
-                aktuellesSpiel.karte2 = karte;
-            }
-            
-            aktuellesSpiel.amZug = aktuellesSpiel.spieler1 === currentUser.username ? aktuellesSpiel.spieler2 : aktuellesSpiel.spieler1;
-            
-            if (window.syncManager && window.syncManager.kartenSpielUpdate) {
-                window.syncManager.kartenSpielUpdate(aktuellesSpiel);
-            }
-            
-            document.getElementById('karteLegenBtn').disabled = true;
-            document.getElementById('kartenInfo').textContent = 'Warte auf Gegner...';
-            
-            // Prüfe ob beide Karten gelegt
-            if (aktuellesSpiel.karte1 && aktuellesSpiel.karte2) {
-                setTimeout(rundeAuswerten, 2000);
-            }
-        }
-        
-        function rundeAuswerten() {
-            if (!aktuellesSpiel) return;
-            
-            const karte1 = aktuellesSpiel.karte1;
-            const karte2 = aktuellesSpiel.karte2;
-            
-            let gewinner;
-            if (karte1.wert > karte2.wert) {
-                gewinner = aktuellesSpiel.spieler1;
-            } else if (karte2.wert > karte1.wert) {
-                gewinner = aktuellesSpiel.spieler2;
-            } else {
-                gewinner = 'unentschieden';
-            }
-            
-            const info = karte1.name + ' vs ' + karte2.name + ' → ' + (gewinner === 'unentschieden' ? 'Unentschieden!' : gewinner + ' gewinnt!');
-            document.getElementById('tischInfo').innerHTML = '<div style="font-size: 16px; font-weight: bold;">' + info + '</div>';
-            
-            // Karten verteilen
-            if (gewinner === currentUser.username) {
-                meineKartenHand.push(karte1, karte2);
-                document.getElementById('meineKarten').textContent = meineKartenHand.length;
-                gegnerKartenAnzahl -= 1;
-                document.getElementById('gegnerKarten').textContent = gegnerKartenAnzahl;
-            } else if (gewinner !== 'unentschieden') {
-                meineKartenHand.pop();
-                if (meineKartenHand.length < 0) meineKartenHand = [];
-                document.getElementById('meineKarten').textContent = meineKartenHand.length;
-                gegnerKartenAnzahl += 1;
-                document.getElementById('gegnerKarten').textContent = gegnerKartenAnzahl;
-            }
-            
-            // Spiel zu Ende?
-            if (meineKartenHand.length === 0) {
-                setTimeout(() => {
-                    alert('😢 Du hast verloren!\n\nDein Gegner hat alle Karten!');
-                    kartenSpielVerlassen();
-                }, 2000);
-                return;
-            }
-            
-            if (gegnerKartenAnzahl === 0) {
-                setTimeout(() => {
-                    alert('🎉 Du hast gewonnen!\n\nDu hast alle Karten!');
-                    kartenSpielVerlassen();
-                }, 2000);
-                return;
-            }
-            
-            // Nächste Runde
-            aktuellesSpiel.karte1 = null;
-            aktuellesSpiel.karte2 = null;
-            aktuellesSpiel.amZug = aktuellesSpiel.spieler1;
-            
-            if (window.syncManager && window.syncManager.kartenSpielUpdate) {
-                window.syncManager.kartenSpielUpdate(aktuellesSpiel);
-            }
-            
-            document.getElementById('karteLegenBtn').disabled = false;
-            document.getElementById('meineKarte').innerHTML = '?';
-            document.getElementById('gegnerKarte').innerHTML = '🂠';
-            
-            if (aktuellesSpiel.amZug === currentUser.username) {
-                document.getElementById('kartenInfo').textContent = 'Du bist dran!';
-            } else {
-                document.getElementById('kartenInfo').textContent = 'Warte auf Gegner...';
-            }
-        }
-        
-        function kartenSpielVerlassen() {
-            aktuellesSpiel = null;
-            meineKartenHand = [];
-            gegnerKartenAnzahl = 0;
-            
-            document.getElementById('gegnerWahl').classList.remove('hidden');
-            document.getElementById('kartenSpielfeld').classList.add('hidden');
-            document.getElementById('kartenInfo').textContent = 'Wähle deinen Gegner';
-            
-            updateSpielerListe();
-        }
-        
         // Kalender Functions
         function renderCalendar() {
             const year = currentDate.getFullYear();
@@ -2314,6 +2467,7 @@
         // Firebase Sync Manager
         class FirebaseSyncManager {
             constructor() {
+                this.available = firebaseAvailable;
                 if (!firebaseAvailable) {
                     console.warn('⚠️ Firebase Sync deaktiviert - nur lokaler Modus!');
                     return;
@@ -2420,40 +2574,17 @@
                     if (document.getElementById('mannschaftTab')?.classList.contains('active')) renderTeam();
                 });
                 
-                // Kartenspiel synchronisieren
-                this.db.ref('kartenspiel').on('value', (snapshot) => {
-                    const spiel = snapshot.val();
-                    if (spiel && currentUser) {
-                        // Bin ich in diesem Spiel?
-                        if (spiel.spieler1 === currentUser.username || spiel.spieler2 === currentUser.username) {
-                            aktuellesSpiel = spiel;
-                            
-                            // Update UI
-                            if (document.getElementById('kartenTab')?.classList.contains('active')) {
-                                if (spiel.spieler1 === currentUser.username) {
-                                    meineKartenHand = spiel.karten1 || [];
-                                    gegnerKartenAnzahl = (spiel.karten2 || []).length;
-                                } else {
-                                    meineKartenHand = spiel.karten2 || [];
-                                    gegnerKartenAnzahl = (spiel.karten1 || []).length;
-                                }
-                                
-                                document.getElementById('meineKarten').textContent = meineKartenHand.length;
-                                document.getElementById('gegnerKarten').textContent = gegnerKartenAnzahl;
-                                
-                                // Gegner hat Karte gelegt?
-                                const gegnerKarte = spiel.spieler1 === currentUser.username ? spiel.karte2 : spiel.karte1;
-                                if (gegnerKarte) {
-                                    document.getElementById('gegnerKarte').innerHTML = '<div style="font-size: 64px;">' + gegnerKarte.unicode + '</div><div style="font-size: 18px; font-weight: bold; color: white;">' + gegnerKarte.name + '</div>';
-                                }
-                                
-                                // Beide Karten gelegt?
-                                if (spiel.karte1 && spiel.karte2) {
-                                    setTimeout(rundeAuswerten, 2000);
-                                }
-                            }
-                        }
+                this.db.ref('skatGames').on('value', (snapshot) => {
+                    skatGames = snapshot.val() || {};
+                    if (activeSkatGameId && skatGames[activeSkatGameId]) {
+                        activeSkatGame = skatGames[activeSkatGameId];
+                    } else if (activeSkatGame?.mode === 'online' && activeSkatGameId) {
+                        activeSkatGame = null;
+                        activeSkatGameId = null;
                     }
+                    renderSkatLobby();
+                    if (document.getElementById('freizeitTab')?.classList.contains('active') &&
+                        document.getElementById('kartenTab')?.classList.contains('active')) renderSkat();
                 });
                 
                 console.log('✅ Firebase Listeners aktiv!');
@@ -2566,6 +2697,28 @@
                     console.error('Firebase Fehler:', error);
                 }
             }
+
+            async createSkatGame(game) {
+                if (!firebaseAvailable) throw new Error('Firebase ist nicht verfügbar.');
+                await this.db.ref('skatGames/' + game.id).set(game);
+            }
+
+            async joinSkatGame(gameId, username) {
+                if (!firebaseAvailable) throw new Error('Firebase ist nicht verfügbar.');
+                const result = await this.db.ref('skatGames/' + gameId).transaction(game => {
+                    if (!game || game.status !== 'waiting' || !Array.isArray(game.players) || game.players.length > 3) return;
+                    if (game.players.includes(username)) return game;
+                    if (game.players.length === 3) return;
+                    game.players.push(username);
+                    return game;
+                });
+                return result.committed ? result.snapshot.val() : null;
+            }
+
+            async updateSkatGame(game) {
+                if (!firebaseAvailable) throw new Error('Firebase ist nicht verfügbar.');
+                await this.db.ref('skatGames/' + game.id).set(game);
+            }
             
             setUserOnline(username) {
                 if (!firebaseAvailable) return;
@@ -2588,23 +2741,6 @@
                 }
             }
             
-            kartenSpielErstellen(spiel) {
-                if (!firebaseAvailable) return;
-                try {
-                    this.db.ref('kartenspiel').set(spiel);
-                } catch (error) {
-                    console.error('Firebase Fehler:', error);
-                }
-            }
-            
-            kartenSpielUpdate(spiel) {
-                if (!firebaseAvailable) return;
-                try {
-                    this.db.ref('kartenspiel').set(spiel);
-                } catch (error) {
-                    console.error('Firebase Fehler:', error);
-                }
-            }
         }
 
         // Sync Manager initialisieren
