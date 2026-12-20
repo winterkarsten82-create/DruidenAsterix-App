@@ -1215,6 +1215,7 @@
         function dealSkatGame(game) {
             const deck = mischeKarten();
             game.hands = [deck.slice(0, 10), deck.slice(10, 20), deck.slice(20, 30)];
+            game.hands.forEach((_, seat) => sortSkatHandInPlace(game, seat));
             game.skat = deck.slice(30);
             game.trick = [];
             game.tricksWon = [0, 0, 0];
@@ -1397,6 +1398,12 @@
             });
         }
 
+        function sortSkatHandInPlace(game, seat) {
+            if (!Array.isArray(game.hands?.[seat])) return;
+            game.hands[seat] = sortedSkatHand(game.hands[seat], game)
+                .map(({ card }) => card);
+        }
+
         function skatBaseValue(game) {
             if (game.gameType === 'grand') return 24;
             if (game.gameType === 'null') return 23;
@@ -1487,6 +1494,7 @@
             game.bidValue = game.auction.highestBid || SKAT_REIZWERTE[0];
             game.hands[declarer].push(...game.skat);
             game.skat = [];
+            sortSkatHandInPlace(game, declarer);
             game.status = 'pickup';
             game.turn = declarer;
             skatSelectedDiscards = [];
@@ -1580,6 +1588,7 @@
             const game = original.mode === 'online' ? JSON.parse(JSON.stringify(original)) : original;
             game.skat = selected.slice().sort((a, b) => b - a)
                 .map(index => game.hands[declarerSeat].splice(index, 1)[0]).reverse();
+            sortSkatHandInPlace(game, declarerSeat);
             game.status = 'contract';
             game.turn = declarerSeat;
             skatSelectedDiscards = [];
@@ -1598,6 +1607,7 @@
             game.gameType = gameType;
             game.trump = gameType === 'suit' ? trump : null;
             game.matadors = gameType === 'null' ? null : skatMatadors(game);
+            game.hands.forEach((_, seat) => sortSkatHandInPlace(game, seat));
             game.status = 'playing';
             game.turn = 0;
             game.trick = [];
