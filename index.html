@@ -469,6 +469,12 @@
             font-size: 25px;
         }
 
+        .skat-hand-title {
+            margin: 14px 0 8px;
+            color: #8B4513;
+            text-align: center;
+        }
+
         @media (max-width: 420px) {
             .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .tabs .tab { font-size: 14px; }
@@ -688,6 +694,7 @@
                         </div>
                     </div>
                     <div id="skatLastTrick" style="text-align: center; color: #666; margin: 8px 0;"></div>
+                    <h4 id="skatHandTitle" class="skat-hand-title">Deine Karten</h4>
                     <div id="skatHand" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0;"></div>
                     <button id="skatStartOnlineButton" class="btn btn-green hidden" onclick="startOnlineSkatGame()">▶️ Spiel starten</button>
                     <button class="btn" onclick="returnToSkatLobby()">Zurück zur Spielauswahl</button>
@@ -1387,6 +1394,7 @@
             const trickArea = document.getElementById('skatTrickArea');
             const trickTitle = document.getElementById('skatTrickTitle');
             const skatPile = document.getElementById('skatTableSkat');
+            const handTitle = document.getElementById('skatHandTitle');
             const handArea = document.getElementById('skatHand');
             const startButton = document.getElementById('skatStartOnlineButton');
 
@@ -1451,6 +1459,7 @@
                 trickArea.textContent = 'Sobald die Partie startet, erscheinen hier die ausgespielten Karten.';
                 skatPile.textContent = '';
                 document.getElementById('skatLastTrick').textContent = '';
+                handTitle.textContent = 'Deine Karten erscheinen beim Start der Partie.';
                 handArea.innerHTML = '';
                 return;
             }
@@ -1501,30 +1510,37 @@
             handArea.innerHTML = '';
             const isMyTurn = game.status === 'playing' && mySeat === game.turn;
             if (mySeat < 0) {
+                handTitle.textContent = 'Du bist nicht mehr an diesem Tisch.';
                 handArea.textContent = 'Du bist nicht mehr an diesem Tisch.';
                 return;
             }
-            if (isMyTurn) {
-                const legal = new Set(legalSkatCardIndexes(game, mySeat));
-                game.hands[mySeat].forEach((card, index) => {
-                    const button = document.createElement('button');
-                    button.type = 'button';
-                    button.className = 'skat-hand-card' +
-                        (card.farbe === '♥' || card.farbe === '♦' ? ' is-red' : '');
-                    button.disabled = !legal.has(index);
-                    button.setAttribute('aria-label', 'Karte ' + card.name + (button.disabled ? ', nicht bedienbar' : ', ausspielen'));
-                    const rank = document.createElement('span');
-                    rank.className = 'skat-play-card-rank';
-                    rank.textContent = card.name.slice(1);
-                    const suit = document.createElement('span');
-                    suit.className = 'skat-play-card-suit';
-                    suit.textContent = card.farbe;
-                    button.append(rank, suit);
-                    button.addEventListener('click', () => playSkatCard(index));
-                    handArea.appendChild(button);
-                });
-            } else if (game.status === 'playing') {
-                handArea.textContent = 'Warte auf ' + game.players[game.turn] + ' …';
+            const myHand = game.hands?.[mySeat] || [];
+            const legal = new Set(isMyTurn ? legalSkatCardIndexes(game, mySeat) : []);
+            handTitle.textContent = isMyTurn
+                ? 'Deine Karten — du bist am Zug'
+                : 'Deine Karten — ' + myHand.length + ' übrig' +
+                    (game.status === 'playing' ? ' · ' + game.players[game.turn] + ' ist am Zug' : '');
+            myHand.forEach((card, index) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'skat-hand-card' +
+                    (card.farbe === '♥' || card.farbe === '♦' ? ' is-red' : '');
+                button.disabled = !legal.has(index);
+                button.setAttribute('aria-label', 'Karte ' + card.name + (button.disabled
+                    ? (isMyTurn ? ', nicht bedienbar' : ', du bist nicht am Zug')
+                    : ', ausspielen'));
+                const rank = document.createElement('span');
+                rank.className = 'skat-play-card-rank';
+                rank.textContent = card.name.slice(1);
+                const suit = document.createElement('span');
+                suit.className = 'skat-play-card-suit';
+                suit.textContent = card.farbe;
+                button.append(rank, suit);
+                button.addEventListener('click', () => playSkatCard(index));
+                handArea.appendChild(button);
+            });
+            if (myHand.length === 0 && game.status === 'playing') {
+                handArea.textContent = 'Du hast alle Karten ausgespielt.';
             }
         }
         
